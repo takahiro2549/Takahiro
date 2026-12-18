@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Takahiro Lab • Hub Ôn Tập</title>
+    <style>
+        :root {
+            --bg: #f7f3eb;
+            --surface: #fffdf9;
+            --surface-2: #efe9dc;
+            --ink: #1e2430;
+            --muted: #5c6472;
+            --accent: #d95d39;
+            --accent-2: #2b4c7e;
+            --ok: #1f8a5b;
+            --ok-bg: #dff5eb;
+            --bad: #c93b3b;
+            --bad-bg: #fde4e4;
+            --border: 2px solid #1e2430;
+            --shadow: 4px 4px 0 #1e2430;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(rgba(30, 36, 48, 0.14) 1px, transparent 1px),
+                linear-gradient(180deg, rgba(217, 93, 57, 0.06), transparent 260px);
+            background-size: 20px 20px, 100% 100%;
+            color: var(--ink);
+            min-height: 100vh;
+            padding-bottom: 48px;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--surface);
+            border-bottom: var(--border);
+            padding: 11px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .back-btn {
+            display: none;
+            width: 34px; height: 34px; border-radius: 9px; border: var(--border);
+            background: var(--surface-2); color: var(--ink); font-weight: 800; font-size: 15px;
+            cursor: pointer; align-items: center; justify-content: center;
+        }
+        .brand-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+        .brand-name { font-size: 15px; font-weight: 900; }
+        .clock {
+            display: none; background: var(--ink); color: #fffdf9;
+            padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800;
+        }
+
+        .wrap { max-width: 680px; margin: 0 auto; padding: 16px; }
+
+        .section-head { margin-bottom: 14px; }
+        .section-head h1 { font-size: 23px; font-weight: 900; margin-bottom: 4px; }
+        .section-head p { font-size: 13.5px; color: var(--muted); }
+
+        .subject-grid { display: flex; flex-direction: column; gap: 12px; }
+        .subject-card {
+            background: var(--surface); border: var(--border); border-radius: 18px;
+            padding: 18px 16px; box-shadow: var(--shadow); cursor: pointer;
+        }
+        .subject-card:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+        .subject-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .subject-badge {
+            font-size: 11px; font-weight: 900; text-transform: uppercase;
+            padding: 4px 10px; border-radius: 7px; border: var(--border); background: var(--surface-2);
+        }
+        .subject-badge.his { background: #ffe4d9; color: var(--accent); border-color: var(--accent); }
+        .subject-badge.bio { background: #dff5eb; color: var(--ok); border-color: var(--ok); }
+        .subject-title { font-size: 19px; font-weight: 900; margin-bottom: 5px; }
+        .subject-desc { font-size: 13.5px; color: var(--muted); line-height: 1.45; margin-bottom: 12px; }
+        .subject-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; font-weight: 800; }
+        .pill { padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1.5px solid var(--ink); }
+
+        #setupScreen { display: none; }
+        .panel {
+            background: var(--surface); border: var(--border); border-radius: 18px;
+            padding: 20px 16px; box-shadow: var(--shadow);
+        }
+        .part-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0 16px; }
+        .part-btn {
+            padding: 11px 10px; border: var(--border); border-radius: 12px;
+            background: var(--surface-2); color: var(--ink); font-size: 12.5px; font-weight: 800;
+            cursor: pointer; text-align: center;
+        }
+        .part-btn.active { background: var(--accent-2); color: #fff; }
+        .opt-row {
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--surface-2); border: var(--border); border-radius: 12px;
+            padding: 12px 14px; margin-bottom: 10px; font-size: 14px; font-weight: 700; gap: 10px;
+        }
+        .switch { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; inset: 0; background: #c8c2b6; border: var(--border);
+            border-radius: 999px; transition: 0.2s; cursor: pointer;
+        }
+        .slider:before {
+            content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px;
+            background: var(--surface); border: var(--border); border-radius: 50%; transition: 0.2s;
+        }
+        input:checked + .slider { background: var(--accent-2); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        .media-pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+        .file-btn {
+            display: flex; align-items: center; justify-content: center; padding: 10px;
+            background: var(--surface); border: var(--border); border-radius: 11px;
+            font-size: 12.5px; font-weight: 800; cursor: pointer;
+        }
+        .file-btn input { display: none; }
+
+        .rule-note {
+            margin: 14px 0 16px; padding: 12px 14px; background: var(--bad-bg); color: var(--bad);
+            border: var(--border); border-radius: 12px; font-size: 13px; font-weight: 700;
+        }
+        .btn-start {
+            width: 100%; padding: 14px; border: var(--border); border-radius: 13px;
+            background: var(--accent); color: #fff; font-size: 16px; font-weight: 900;
+            box-shadow: var(--shadow); cursor: pointer;
+        }
+        .btn-start:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+
+        #quizScreen { display: none; }
+        .meter-wrap { margin-bottom: 12px; }
+        .meter-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+        .meter-track { height: 10px; background: var(--surface-2); border: var(--border); border-radius: 999px; overflow: hidden; }
+        .meter-fill { height: 100%; width: 0%; background: var(--accent-2); transition: width 0.25s ease; }
+
+        .q-box {
+            background: var(--surface); border: var(--border); border-radius: 18px;
+            padding: 18px 16px; box-shadow: var(--shadow);
+        }
+        .q-box.shake { animation: shakeBox 0.35s ease; }
+        @keyframes shakeBox {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-7px); }
+            50% { transform: translateX(7px); }
+            75% { transform: translateX(-5px); }
+        }
+        .q-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+        .q-chip { background: var(--accent-2); color: #fff; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 7px; }
+        .q-idx { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+        .q-stem { font-size: 16px; font-weight: 800; line-height: 1.5; margin-bottom: 14px; }
+
+        .choices { display: flex; flex-direction: column; gap: 9px; }
+        .choice {
+            display: flex; align-items: flex-start; gap: 11px; padding: 12px 13px;
+            background: var(--surface); border: var(--border); border-radius: 13px;
+            font-size: 14.5px; font-weight: 600; line-height: 1.45; cursor: pointer;
+        }
+        .tag {
+            flex-shrink: 0; width: 26px; height: 26px; border-radius: 7px; border: var(--border);
+            background: var(--surface-2); display: flex; align-items: center; justify-content: center;
+            font-size: 12.5px; font-weight: 900;
+        }
+        .choice.locked { cursor: default; }
+        .choice.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+        .choice.wrong .tag { background: var(--bad); border-color: var(--bad); color: #fff; }
+        .choice.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+        .choice.correct .tag { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+        .short-wrap { display: none; flex-direction: column; gap: 10px; }
+        .short-input {
+            width: 100%; padding: 13px 14px; border: var(--border); border-radius: 12px;
+            background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 800;
+        }
+        .btn-check {
+            padding: 12px 16px; border: var(--border); border-radius: 12px;
+            background: var(--accent-2); color: #fff; font-size: 15px; font-weight: 900;
+            box-shadow: 3px 3px 0 var(--ink); cursor: pointer;
+        }
+        .btn-check:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+        .feedback-media {
+            display: none; margin-top: 14px; border: var(--border); border-radius: 14px;
+            padding: 12px; text-align: center; transform: rotate(-0.4deg);
+        }
+        .feedback-media.wrong { display: block; background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+        .feedback-media.correct { display: block; background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+        .feedback-msg { font-size: 15px; font-weight: 900; margin-bottom: 10px; }
+        .feedback-media img, .feedback-media video {
+            display: none; width: 100%; max-height: 240px; object-fit: contain;
+            border-radius: 10px; border: var(--border); background: #111; margin: 0 auto;
+        }
+        .media-actions { display: none; justify-content: center; gap: 8px; margin-top: 8px; }
+        .mini-btn {
+            padding: 6px 12px; border: var(--border); border-radius: 8px;
+            background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 800; cursor: pointer;
+        }
+        .media-hint { font-size: 12px; font-weight: 700; margin-top: 6px; opacity: 0.85; }
+
+        .pager { display: flex; gap: 10px; margin-top: 12px; }
+        .pager button {
+            flex: 1; padding: 12px; border: var(--border); border-radius: 12px;
+            font-size: 14.5px; font-weight: 800; cursor: pointer; box-shadow: 3px 3px 0 var(--ink);
+        }
+        .btn-prev { background: var(--surface); color: var(--ink); }
+        .btn-next { background: var(--accent-2); color: #fff; }
+        .pager button:disabled { opacity: 0.45; box-shadow: none; cursor: not-allowed; }
+
+        .sheet { margin-top: 16px; background: var(--surface); border: var(--border); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); }
+        .sheet-title { font-size: 12px; font-weight: 900; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+        .grid-nav { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; }
+        .cell {
+            aspect-ratio: 1; border: var(--border); border-radius: 8px; background: var(--surface-2);
+            font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .cell.active { outline: 3px solid var(--accent); outline-offset: 1px; }
+        .cell.first-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+
+        .btn-finish {
+            width: 100%; margin-top: 14px; padding: 13px; border: var(--border);
+            border-radius: 12px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 900; cursor: pointer;
+        }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(30, 36, 48, 0.65); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+        .modal.show { display: flex; }
+        .modal-card { width: 100%; max-width: 360px; background: var(--surface); border: var(--border); border-radius: 18px; padding: 22px; text-align: center; box-shadow: 6px 6px 0 var(--ink); }
+        .big-score { font-size: 42px; font-weight: 900; color: var(--ok); margin: 8px 0; }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <button class="back-btn" id="backBtn" onclick="handleBack()">←</button>
+        <div>
+            <div class="brand-tag">Takahiro Lab</div>
+            <div class="brand-name" id="headerTitle">Chọn môn ôn tập</div>
+        </div>
+    </div>
+    <div class="clock" id="clock">45:00</div>
+</header>
+
+<main class="wrap">
+    <section id="homeScreen">
+        <div class="section-head">
+            <h1>Danh sách môn học</h1>
+            <p>Chọn môn để vào chọn phần bài ôn tập (Trắc nghiệm, Đúng/Sai, Trả lời ngắn).</p>
+        </div>
+        <div class="subject-grid" id="subjectGrid"></div>
+    </section>
+
+    <section id="setupScreen" class="panel">
+        <div class="subject-badge his" id="setupBadge" style="margin-bottom:8px;">Môn</div>
+        <h1 id="setupTitle" style="font-size:22px;font-weight:900;margin-bottom:6px;">Tên môn</h1>
+        <p id="setupDesc" style="font-size:13.5px;color:var(--muted);margin-bottom:14px;"></p>
+
+        <div style="font-size:13px;font-weight:900;color:var(--muted);">CHỌN PHẦN BÀI MUỐN LÀM</div>
+        <div class="part-grid" id="partGrid"></div>
+
+        <div class="opt-row">
+            <span>Trộn thứ tự câu hỏi</span>
+            <label class="switch"><input type="checkbox" id="shufQ"><span class="slider"></span></label>
+        </div>
+        <div class="opt-row">
+            <span>Đảo đáp án trắc nghiệm</span>
+            <label class="switch"><input type="checkbox" id="shufO"><span class="slider"></span></label>
+        </div>
+
+        <div class="media-pickers">
+            <label class="file-btn">Chọn ảnh sai<input type="file" accept="image/*" onchange="loadLocalMedia('img', this)"></label>
+            <label class="file-btn">Chọn video đúng<input type="file" accept="video/*" onchange="loadLocalMedia('vid', this)"></label>
+        </div>
+
+        <div class="rule-note">Sai 1 câu = xóa tiến độ phần đang làm, đếm lại từ câu 1 (giữ nguyên trộn hiện tại).</div>
+        <button class="btn-start" onclick="startQuiz()">Bắt đầu phần này</button>
+    </section>
+
+    <section id="quizScreen">
+        <div class="meter-wrap">
+            <div class="meter-meta">
+                <span>Tiến độ: <b id="doneLbl">0</b>/<b id="totalLbl">0</b></span>
+                <span id="runLbl">Lượt #1</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+        </div>
+
+        <div class="q-box" id="qBox">
+            <div class="q-head">
+                <span class="q-chip" id="qChip">Câu 1</span>
+                <span class="q-idx" id="qIdx">1 / 80</span>
+            </div>
+            <div class="q-stem" id="qStem"></div>
+
+            <div class="choices" id="choices"></div>
+
+            <div class="short-wrap" id="shortWrap">
+                <input class="short-input" id="shortInput" type="text" placeholder="Nhập đáp án ngắn (vd: 40, 2, 1497...)" onkeydown="if(event.key==='Enter') checkShort()">
+                <button class="btn-check" id="checkShortBtn" type="button" onclick="checkShort()">Kiểm tra đáp án</button>
+            </div>
+
+            <div class="feedback-media" id="feedbackBox">
+                <div class="feedback-msg" id="feedbackMsg"></div>
+                <img id="wrongImg" src="sai.webp" alt="Ảnh báo sai" onerror="this.dataset.missing='1'">
+                <video id="rightVid" src="video_1.mp4" playsinline preload="metadata"></video>
+                <div class="media-actions" id="vidActions">
+                    <button class="mini-btn" type="button" onclick="playTrimmedVideo()">Phát lại đoạn đúng</button>
+                    <button class="mini-btn" type="button" onclick="toggleMuteVideo()" id="muteBtn">Bật tiếng</button>
+                </div>
+                <div class="media-hint" id="mediaHint"></div>
+            </div>
+        </div>
+
+        <div class="pager">
+            <button class="btn-prev" id="prevBtn" onclick="move(-1)">← Trước</button>
+            <button class="btn-next" id="nextBtn" onclick="move(1)">Tiếp →</button>
+        </div>
+
+        <div class="sheet">
+            <div class="sheet-title">BẢN ĐỒ CÂU HỎI</div>
+            <div class="grid-nav" id="gridNav"></div>
+            <button class="btn-finish" onclick="finishQuiz()">Nộp bài & Chấm điểm</button>
+        </div>
+    </section>
+</main>
+
+<div class="modal" id="modal">
+    <div class="modal-card">
+        <div style="font-size:15px;font-weight:900;">Tổng kết</div>
+        <div class="big-score" id="finalScore">0.0/10</div>
+        <p id="finalInfo" style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:16px;"></p>
+        <button class="btn-start" onclick="restartFromModal()">Làm lại phần này</button>
+        <button class="btn-finish" style="margin-top:8px;" onclick="document.getElementById('modal').classList.remove('show')">Xem lại</button>
+    </div>
+</div>
+
+<script>
+const VIDEO_START = 0;
+const VIDEO_END = 5.5;
+const WRONG_RESET_MS = 2000;
+
+const hisMcq = [
+    { q: "Nội dung nào dưới đây phản ánh không đúng: “Cách mạng tháng Tám năm 1945 là một cuộc cách mạng giành chính quyền bằng bạo lực”?", o: ["Công tác chuẩn bị lực lượng của Đảng Cộng sản Đông Dương.", "Việc giành chính quyền có sự kết hợp của lực lượng chính trị với lực lượng vũ trang.", "Lực lượng vũ trang tuy mới hình thành, nhưng góp phần quan trọng làm nên thắng lợi.", "Lực lượng vũ trang có sự phối hợp với lực lượng Đồng minh tiêu diệt chủ nghĩa phát xít Nhật."], a: 3 },
+    { q: "Chiến dịch Điện Biên Phủ 1954 có điểm khác nào sau đây so với chiến dịch Biên giới thu – đông (1950)?", o: ["Góp phần bảo vệ và phát triển thành quả của cách mạng tháng Tám.", "Được sự chi viện lớn từ hậu phương tại chỗ và các vùng tự do.", "Tạo cơ sở thực lực, giáng đòn quyết định vào ý chí xâm lược của đế quốc Mĩ.", "Thể hiện cao độ tinh thần đấu tranh anh dũng vì độc lập chủ quyền dân tộc."], a: 2 },
+    { q: "Hiệp hội các quốc gia Đông Nam Á và Liên hợp quốc đều", o: ["góp phần tích cực đối với nền hòa bình của thế giới.", "thúc đẩy sự phát triển đồng đều giữa các thành viên.", "ra đời trong bối cảnh của cục diện Chiến tranh lạnh.", "xóa bỏ khác biệt trong đời sống kinh tế giữa các nước."], a: 0 },
+    { q: "Kể từ khi kết nạp vào tổ chức ASEAN (1995) đến nay, Việt Nam được đánh giá là thành viên", o: ["có trách nhiệm, tích cực, chủ động với nhiều đóng góp quan trọng cho tổ chức.", "đầu tiên tham gia và giữ vai trò chủ đạo, lãnh đạo quan trọng nhất của tổ chức.", "đóng vai trò quyết định trong việc kết nạp Brunây, Miama, Lào và Campuchia.", "chưa sẵn lòng tham gia vào xây dựng cộng đồng ASEAN vững mạnh về mọi mặt."], a: 0 },
+    { q: "Nội dung nào sau đây là thách thức về kinh tế mà Cộng đồng ASEAN phải đối diện sau năm 2015?", o: ["Chính trị phức tạp, gây khó khăn lớn cho việc đoàn kết nội khối.", "Sự tương đồng về sản xuất trong một số ngành nghề dẫn đến sự cạnh tranh khốc liệt.", "Văn hóa có nhiều điểm tương đồng, tạo sự cạnh tranh về thu hút khách du lịch.", "Sự mất chênh lệch lớn giữa vai trò, địa vị của các nước trong khu vực, trên trường quốc tế."], a: 1 },
+    { q: "Một trong những bài học kinh nghiệm rút ra từ thắng lợi của Cách mạng tháng Tám năm 1945 có thể vận dụng trong sự nghiệp xây dựng, bảo vệ Tổ quốc Việt Nam hiện nay là", o: ["xây dựng và phát huy sức mạnh khối đại đoàn kết toàn dân.", "xây dựng lực lượng vũ trang nhân dân là nhiệm vụ hàng đầu.", "tăng cường liên minh chiến đấu giữa ba nước Đông Dương.", "kết hợp đấu tranh quân sự trên mặt trận chính trị, ngoại giao."], a: 0 },
+    { q: "Nội dung nào sau đây phản ánh đúng ý nghĩa quốc tế của Cách mạng tháng Tám năm 1945 ở Việt Nam?", o: ["Góp phần cổ vũ phong trào giải phóng dân tộc.", "Lật đổ ách thống trị tàn bạo của phát xít Nhật.", "Mở đầu kỉ nguyên độc lập, tự chủ, thống nhất.", "Phá tan xiềng xích nô lệ của thực dân Pháp."], a: 0 },
+    { q: "Thực tiễn Tổng khởi nghĩa tháng Tám (1945) và cuộc kháng chiến chống Pháp (1945-1954) ở Việt Nam đều cho thấy", o: ["sự lãnh đạo linh hoạt của Đảng trong chiến tranh giải phóng dân tộc.", "sự cần thiết của việc liên minh các lực lượng dân tộc và quốc tế.", "tinh thần tự lực cánh sinh là tư tưởng chỉ đạo xuyên suốt của Đảng.", "hành động chủ động, kịp thời của Đảng về vấn đề hậu phương quân đội."], a: 2 },
+    { q: "Tổ chức Liên hợp quốc được thành lập năm 1945 nhằm đáp ứng nhu cầu nào sau đây của toàn thể nhân loại?", o: ["Bảo vệ hòa bình, an ninh toàn thế giới.", "Chống biến đổi khí hậu trên toàn cầu.", "Nâng cao đời sống tinh thần con người.", "Thúc đẩy khoa học công nghệ phát triển."], a: 0 },
+    { q: "Yêu cầu bức thiết nào sau đây được đặt ra cho các nước Đồng minh khi cuộc chiến tranh thế giới thứ hai bước vào giai đoạn cuối?", o: ["Đẩy mạnh xu thế khu vực hóa và toàn cầu hóa kinh tế.", "Thành lập tổ chức Hội Quốc liên để ngăn chặn chiến tranh.", "Tiêu diệt hoàn toàn chủ nghĩa phát xít và tổ chức lại thế giới.", "Xóa bỏ chế độ thực dân và phân biệt chủng tộc toàn thế giới."], a: 2 },
+    { q: "Yếu tố nào sau đây tác động đến sự ra đời của tổ chức Hiệp hội các quốc gia Đông Nam Á (ASEAN)?", o: ["Trật tự thế giới hai cực I-an-ta sụp đổ.", "Sự phát triển của xu thế liên kết khu vực.", "Khủng hoảng năng lượng thế giới.", "Sự phát triển của xu thế toàn cầu hóa."], a: 1 },
+    { q: "Nội dung nào sau đây phản ánh đúng ý nghĩa sự ra đời của văn kiện Tầm nhìn ASEAN 2020?", o: ["Định hướng cho sự phát triển trong tương lai của tổ chức ASEAN.", "Lần đầu tiên xác định được nguyên tắc trong quan hệ giữa các nước.", "Chứng tỏ việc triển khai xây dựng Cộng đồng ASEAN đã hoàn thành cơ bản.", "Đánh dấu hoàn thành quá trình mở rộng ASEAN ra toàn khu vực Đông Nam Á."], a: 0 },
+    { q: "Tổng khởi nghĩa tháng 8 năm 1945 ở Việt Nam diễn ra trong điều kiện nào sau đây?", o: ["lực lượng cách mạng đã được rèn luyện qua thực tiễn", "chính phủ liên hiệp kháng chiến được thành lập", "Đảng lao động Việt Nam ngày càng trưởng thành", "đất nước thống nhất đi lên chủ nghĩa xã hội"], a: 0 },
+    { q: "Từ ngày 16 đến ngày 17 tháng 8 năm 1945 đại hội quốc dân ở Tân Trào Tuyên Quang đã", o: ["thông qua kế hoạch lãnh đạo tổng khởi nghĩa", "thống nhất thành lập ủy ban khởi nghĩa toàn quốc", "tán thành chủ trương tổng khởi nghĩa của đảng", "chính thức phát lệnh tổng khởi nghĩa trong cả nước"], a: 2 },
+    { q: "Một trong những bối cảnh thế giới khi cuộc kháng chiến chống Pháp 1945 - 1954 của nhân dân Việt Nam nổ ra là", o: ["quan hệ quốc tế diễn biến phức tạp", "chiến lược toàn cầu của Mỹ đang thất bại", "xu thế hòa hoãn đông tây xuất hiện", "cách mạng Cuba đã giành được thắng lợi"], a: 0 },
+    { q: "Trước ngày 6/3/1946, Chính phủ Việt Nam Dân chủ Cộng hòa đã thực hiện chính sách ngoại giao nào sau đây?", o: ["Thiết lập quan hệ với các nước xã hội chủ nghĩa.", "Gia nhập Hiệp hội các quốc gia Đông Nam Á.", "Mềm mỏng với quân đội Trung Hoa Dân quốc.", "Tham dự Hội nghị và kí kết Hiệp định Giơ-ne-vơ."], a: 2 },
+    { q: "Mục tiêu và nguyên tắc hoạt động của tổ chức Liên hợp quốc đều được quy định rõ trong văn kiện nào sau đây?", o: ["Công ước Liên hợp quốc về Luật biển.", "Tuyên ngôn về thủ tiêu hoàn toàn chủ nghĩa thực dân.", "Hiến chương Liên hợp quốc.", "Tuyên ngôn Quốc tế về Nhân quyền."], a: 2 },
+    { q: "Sự kiện lịch sử nào sau đây diễn ra trong thời kì trật tự hai cực I-an-ta xác lập và phát triển?", o: ["Việt Nam gia nhập ASEAN.", "Hiến chương ASEAN được thông qua.", "Chế độ xã hội chủ nghĩa ở Liên Xô sụp đổ.", "Hiệp hội các quốc gia Đông Nam Á được thành lập."], a: 3 },
+    { q: "Sự kiện lịch sử nào sau đây đánh dấu sự ra đời của nước Việt Nam Dân chủ Cộng hòa?", o: ["Chế độ phong kiến Việt Nam hoàn toàn sụp đổ.", "Đồng Nai Thượng và Hà Tiên giành chính quyền.", "Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập.", "Khởi nghĩa giành chính quyền ở Hà Nội thắng lợi"], a: 2 },
+    { q: "Trong cuộc Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam, tỉnh nào sau đây giành được chính quyền sớm nhất?", o: ["Hà Tiên.", "Hải Dương.", "Hà Nội.", "Thừa Thiên Huế."], a: 1 },
+    { q: "Trong cuộc Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam, địa phương nào sau đây giành được chính quyền cuối cùng trong cả nước?", o: ["Hà Tiên.", "Bắc Giang.", "Sài Gòn.", "Thái Nguyên."], a: 0 },
+    { q: "Tuyên ngôn Độc lập 2/9/1945, Chủ tịch Hồ Chí Minh khẳng định Việt Nam giành được độc lập từ tay", o: ["phát xít Nhật.", "thực dân Pháp.", "thực dân Anh.", "đế quốc Mĩ."], a: 0 },
+    { q: "Thắng lợi nào của nhân dân Việt Nam trong thế kỉ XX đã góp phần đánh bại chủ nghĩa phát xít trên thế giới?", o: ["Cách mạng tháng Tám (1945).", "Sự thành lập của Đảng Cộng sản Việt Nam (1930).", "Kháng chiến chống Pháp (1945-1954).", "Kháng chiến chống Mĩ (1954-1975)."], a: 0 },
+    { q: "Năm 1945, nhân dân Việt Nam giành được thắng lợi nào sau đây?", o: ["Thủ tiêu giai cấp bóc lột.", "Xóa bỏ mâu thuẫn giai cấp.", "Lật đổ giai cấp địa chủ.", "Giành quyền làm chủ đất nước."], a: 3 },
+    { q: "Ngày 23-8-1945, địa phương nào sau đây ở Việt Nam đã giành được chính quyền?", o: ["Hà Nội", "Huế", "Sài Gòn", "Hà Tiên"], a: 1 },
+    { q: "Ngày 25-8-1945, địa phương nào sau đây ở Việt Nam đã giành được chính quyền?", o: ["Bắc Giang", "Hải Dương", "Hà Nội", "Sài Gòn"], a: 3 },
+    { q: "Trong kháng chiến chống Pháp (1945–1954), chiến dịch Hòa Bình (1951–1952), chiến dịch Tây Bắc (1952) là những thắng lợi tiêu biểu của quân dân ta trên lĩnh vực nào sau đây?", o: ["Quân sự", "Chính trị", "Ngoại giao", "Giáo dục"], a: 0 },
+    { q: "Để góp phần xây dựng hậu phương trong cuộc kháng chiến chống thực dân Pháp, năm 1952, Chính phủ nước Việt Nam Dân chủ Cộng hòa", o: ["quyết định phát động phong trào toàn dân xóa nạn mù chữ.", "mở cuộc vận động lao động sản xuất và thực hành tiết kiệm.", "họp Hội nghị thành lập Liên minh nhân dân Việt - Miên - Lào.", "chủ trương thành lập Mặt trận Liên hiệp quốc dân Việt Nam."], a: 1 },
+    { q: "Đầu tháng 3/1951, Đại hội đại biểu toàn quốc lần thứ II của Đảng quyết định đưa Đảng ra hoạt động công khai với tên gọi mới là", o: ["Đảng Cộng Sản Đông Dương", "Đảng Lao động Việt Nam", "Đảng Cộng sản Việt Nam", "Đảng Lao động Đông Dương"], a: 1 },
+    { q: "Đầu tháng 3/1951, Mặt trận Việt Minh và Hội Liên Việt hợp nhất thành", o: ["Mặt trận Tổ quốc Việt Nam.", "Mặt trận Việt Minh", "Mặt trận dân chủ Đông Dương.", "Mặt trận Liên Việt"], a: 3 },
+    { q: "Trong cuộc kháng chiến toàn quốc chống thực dân Pháp (1946–1954), Đảng Lao động Việt Nam đã quyết định thành lập hình thức mặt trận nào?", o: ["Mặt trận Thống nhất dân tộc phản đế Đông Dương.", "Mặt trận Việt Nam độc lập đồng minh.", "Mặt trận Liên hiệp quốc dân Việt Nam.", "Mặt trận Thống nhất Dân chủ Đông Dương."], a: 2 },
+    { q: "Nội dung nào dưới đây không phải là phương châm của công cuộc cải cách giáo dục ở nước ta (từ những năm 50 thế kỉ XX)", o: ["phục vụ sản xuất.", "phục vụ kháng chiến.", "phục vụ hội nhập.", "phục vụ dân sinh."], a: 2 },
+    { q: "Tại Đại hội đại biểu lần thứ II (tháng 2 - 1951), Đảng Cộng sản Đông Dương quyết định thành lập ở mỗi nước Đông Dương một", o: ["Đảng Mác - Lênin.", "Chính phủ liên hiệp.", "mặt trận thống nhất.", "lực lượng vũ trang."], a: 0 },
+    { q: "Trong cuộc chiến tranh xâm lược Đông Dương, từ năm 1950 đến tháng 7 năm 1954 Chính phủ Pháp đã nhận sự viện trợ của nước nào?", o: ["Anh.", "Nhật.", "Mỹ.", "Đức."], a: 2 },
+    { q: "Một trong những biện pháp nhằm đẩy mạnh sự phát triển của cuộc kháng chiến trong những năm 1951 - 1953 ở Việt Nam là", o: ["củng cố khối đại đoàn kết dân tộc.", "mua bằng phát minh khoa học.", "xóa bỏ hoàn toàn các giai cấp bóc lột.", "điện khí hóa khu vực nông thôn"], a: 0 },
+    { q: "Tháng 2-1951, tại Vinh Quang (Chiêm Hóa-Tuyên Quang) đã diễn ra sự kiện nào dưới đây?", o: ["Đại hội Chiến sĩ thi đua và cán bộ gương mẫu toàn quốc lần I.", "Đại hội thống nhất Mặt trận Việt Minh và Hội Liên Việt.", "Hội nghị đại biểu thành lập Liên minh nhân Việt-Minh-Lào.", "Đại hội đại biểu toàn quốc lần thứ II của Đảng Cộng sản Đông Dương."], a: 3 },
+    { q: "Trong những năm 1951-1953, cuộc kháng chiến toàn quốc chống thực dân Pháp ở Việt Nam có thuận lợi nào sau đây?", o: ["Chính quyền cách mạng bước đầu được xây dựng, củng cố.", "Quần chúng sôi nổi chuẩn bị cho khởi nghĩa vũ trang.", "Thực dân Pháp phải từng bước xuống thang chiến tranh.", "Hậu phương kháng chiến được xây dựng và mở rộng."], a: 3 },
+    { q: "Nhận xét nào dưới đây đúng về tình hình Việt Nam những năm 1951-1953?", o: ["Chế độ Dân chủ Cộng hòa được xây dựng, củng cố và hoàn thiện.", "Phương hướng chiến lược kháng chiến chống thực dân được hoàn chỉnh.", "Việc đấu tranh chống thực dân xâm lược gặp nhiều khó khăn, trở ngại.", "Khối đoàn kết dân tộc được mở rộng gắn với việc ra đời nhiều mặt trận mới."], a: 2 },
+    { q: "Nội dung nào sau đây là điểm tương đồng giữa cuộc kháng chiến chống Pháp của nhân dân Nam Bộ (1945) và nhân dân Hà Nội trong những năm 1945-1946?", o: ["Làm phá sản âm mưu đánh nhanh thắng nhanh của Pháp.", "Có sự tham gia của đông đảo quần chúng nhân dân cả nước.", "Góp phần ngăn cản âm mưu đánh nhanh thắng nhanh của Pháp.", "Diễn ra ác liệt với những chiến dịch tiến công lớn."], a: 2 },
+    { q: "Năm 1997, văn kiện nào sau đây của tổ chức ASEAN đã được thông qua?", o: ["Tuyên bố về khu vực hòa bình, tự do và trung lập.", "Hiệp ước Thân thiện và hợp tác ở Đông Nam Á.", "Tuyên bố Cua-la Lăm-pua.", "Tầm nhìn ASEAN 2020."], a: 3 },
+    { q: "Mục tiêu “xây dựng một cộng đồng thịnh vượng và hòa bình ở Đông Nam Á” được đề ra năm 1967 trong văn kiện nào sau đây của tổ chức ASEAN?", o: ["Hiệp ước Ba-li.", "Tuyên bố Băng Cốc.", "Hiến chương ASEAN.", "Tầm nhìn ASEAN 2020."], a: 1 },
+    { q: "Ngày 13/8/1945, khi nhận được tin Nhật Bản sắp đầu hàng Đồng minh, Trung ương Đảng và Tổng bộ Việt Minh đã thành lập", o: ["Ủy ban Dân tộc giải phóng Việt Nam.", "Ủy ban lâm thời Khu giải phóng.", "Ủy ban Quân sự cách mạng Bắc Kì.", "Ủy ban Khởi nghĩa toàn quốc."], a: 3 },
+    { q: "Cuộc kháng chiến chống thực dân Pháp của nhân dân Việt Nam bùng nổ (1945) trong bối cảnh quốc tế nào sau đây?", o: ["Nhân dân Việt Nam đã trở thành người làm chủ đất nước", "Lực lượng vũ trang ba thứ quân có sự phát triển vượt bậc", "Phong trào giải phóng dân tộc ở các nước thuộc địa phát triển.", "Chế độ xã hội mới, tiến bộ ở Việt Nam đang được củng cố."], a: 2 },
+    { q: "Cuộc kháng chiến chống Mỹ, cứu nước của nhân dân Việt Nam diễn ra trong bối cảnh quốc tế nào sau đây?", o: ["Việt Nam tạm thời bị chia cắt thành hai miền với hai chế độ khác nhau.", "Chiến tranh lạnh và cục diện đối đầu Đông – Tây đang bao trùm thế giới.", "Liên Xô và Trung Quốc ủng hộ Việt Nam ngay từ đầu cuộc kháng chiến.", "Cách mạng khoa học công nghệ và xu thế toàn cầu hóa diễn ra mạnh mẽ."], a: 1 },
+    { q: "Cuộc chiến tranh bảo vệ biên giới phía Tây Nam và biên giới phía Bắc của nước ta bùng nổ trong bối cảnh lịch sử nào sau đây?", o: ["Đất nước đã thống nhất và đi lên chủ nghĩa xã hội.", "Đất nước đang tiến hành đổi mới, cải cách toàn diện.", "Chiến tranh lạnh giữa Mỹ và Liên Xô hoàn toàn chấm dứt.", "Xu thế liên kết khu vực và toàn cầu hóa diễn ra mạnh mẽ."], a: 0 },
+    { q: "Ngày 13/8/1945, khi nhận được tin Nhật Bản sắp đầu hàng Đồng minh, Trung ương Đảng và Tổng bộ Việt Minh đã thành lập", o: ["Ủy ban Dân tộc giải phóng Việt Nam.", "Ủy ban lâm thời Khu giải phóng.", "Ủy ban Quân sự cách mạng Bắc Kì.", "Ủy ban Khởi nghĩa toàn quốc."], a: 3 },
+    { q: "Năm 1945, quốc gia nào sau đây tuyên bố độc lập?", o: ["Nam Phi.", "Việt Nam.", "Thái Lan.", "Ai Cập."], a: 1 },
+    { q: "Cuộc kháng chiến chống thực dân Pháp của nhân dân Việt Nam bùng nổ (1945) trong bối cảnh quốc tế nào sau đây?", o: ["Nhân dân Việt Nam đã trở thành người làm chủ đất nước.", "Lực lượng vũ trang ba thứ quân có sự phát triển vượt bậc.", "Phong trào giải phóng dân tộc ở các nước thuộc địa phát triển.", "Chế độ xã hội mới, tiến bộ ở Việt Nam đang được củng cố."], a: 2 },
+    { q: "Sau cách mạng tháng Tám năm 1945, thực dân đế quốc nào sau đây đã quay trở lại xâm lược Việt Nam?", o: ["Anh.", "Pháp.", "Mỹ.", "Nhật."], a: 1 },
+    { q: "Sau khi Hiệp định Giơnevơ 1954 về Đông Dương được kí kết, Mĩ đã có hành động gì ở miền Nam Việt Nam?", o: ["Đưa quân viễn chinh Mỹ vào miền Nam.", "Dựng lên chính quyền tay sai Ngô Đình Diệm.", "Xây dựng hệ thống “ấp chiến lược” ở miền Nam.", "Đưa quân các nước đồng minh của Mỹ vào miền Nam."], a: 1 },
+    { q: "Cuộc chiến tranh bảo vệ biên giới phía Tây Nam và biên giới phía Bắc của nước ta diễn ra trong bối cảnh quốc tế nào sau đây?", o: ["Hậu quả của chiến tranh trên cả nước còn nặng nề.", "Quan hệ giữa Việt Nam và các nước Đông Dương căng thẳng.", "Việt Nam đã xây dựng thành công chế độ cộng sản.", "Tình trạng chiến tranh lạnh đang bao trùm thế giới."], a: 3 },
+    { q: "Từ năm 1986 đến nay, nhân dân Việt Nam thực hiện một trong những nhiệm vụ nào sau đây?", o: ["Kháng chiến chống Mỹ.", "Kháng chiến chống Pháp.", "Giành độc lập dân tộc.", "Đổi mới toàn diện đất nước."], a: 3 },
+    { q: "Công cuộc đổi mới đất nước ở Việt Nam được tiến hành từ năm 1986 xuất phát từ bối cảnh thực tế nào sau đây?", o: ["Tình trạng khủng hoảng kinh tế - xã hội trong nước.", "Xu thế liên kết khu vực và toàn cầu hóa xuất hiện.", "Trật tự thế giới hai cực Ianta đã hoàn toàn sụp đổ.", "Cuộc kháng chiến chống Mỹ, cứu nước sắp kết thúc."], a: 0 },
+    { q: "Đối với cách mạng Việt Nam, việc phát xít Nhật đầu hàng đồng minh không điều kiện (8-1945) đã", o: ["mở ra thời kì trực tiếp vận động giải phóng dân tộc.", "tạo điều kiện thuận lợi cho khởi nghĩa từng phần.", "tạo cơ hội cho quân Đồng minh hỗ trợ nhân dân khởi nghĩa.", "tạo điều kiện khách quan thuận lợi cho tổng khởi nghĩa."], a: 3 },
+    { q: "Thời cơ “ngàn năm có một” để nhân dân Việt Nam tổng khởi nghĩa giành chính quyền năm 1945 xuất hiện khi", o: ["chế độ quân chủ chuyên chế ở Việt Nam hoàn toàn sụp đổ.", "quân Đồng minh đã vào Đông Dương giải giáp quân Nhật.", "Chiến tranh thế giới thứ hai bước vào giai đoạn kết thúc.", "Nhật tuyên bố đầu hàng lực lượng Đồng minh vô điều kiện."], a: 3 },
+    { q: "Trung ương Đảng và Tổng bộ Việt Minh thành lập Ủy ban khởi nghĩa toàn quốc khi", o: ["Đảng ta nhận được thông tin về việc phát xít Nhật sắp đầu hàng.", "Chính phủ thân Nhật Trần Trọng Kim được củng cố vững chắc.", "phát xít Nhật tuyên bố đầu hàng Đồng minh không điều kiện.", "Phát xít Đức chính thức đầu hàng Đồng minh không điều kiện."], a: 0 },
+    { q: "Nét nổi bật nhất về tình chính trị ở Việt Nam sau khi Hiệp định Giơnevơ về Đông Dương được kí kết (1954) là", o: ["đế quốc Mỹ và Đồng minh của Mỹ rút quân về nước.", "miền Nam bầu cử và thành lập chính phủ mới.", "nhân dân cả nước tiến hành tổng tuyển cử.", "đất nước bị chia cắt làm hai miền Nam - Bắc."], a: 3 },
+    { q: "Về quản lý hành chính, để bảo vệ chủ quyền quốc gia ở Biển Đông, năm 2007, Việt Nam đã có hoạt động nào sau đây?", o: ["Thành lập thị trấn Trường Sa thuộc huyện đảo Trường Sa.", "Thúc đẩy thực hiện Tuyên bố về ứng xử của các bên ở Biển Đông.", "Phê chuẩn Công ước của Liên hợp quốc về Luật Biển.", "Chiến đấu chống quân Trung Quốc tại đảo Gạc Ma."], a: 0 },
+    { q: "Nội dung nào sau đây không phản ánh đúng đường lối đổi mới của Đảng Cộng sản Việt Nam giai đoạn 1986–1995 về mặt kinh tế?", o: ["Xây dựng Nhà nước pháp quyền của dân, do dân, vì dân.", "Mở rộng, nâng cao hiệu quả của hoạt động kinh tế đối ngoại.", "Thiết lập cơ chế thị trường có sự quản lý của Nhà nước.", "Đổi mới cơ chế quản lý, xóa bỏ cơ chế tập trung, bao cấp."], a: 0 },
+    { q: "Nội dung nào sau đây không phải là điều kiện bùng nổ của cuộc Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam?", o: ["Lực lượng cách mạng được chuẩn bị chu đáo và rèn luyện qua thực tiễn.", "Kẻ thù chủ yếu, trước mắt của dân tộc Việt Nam đã suy yếu đến cực độ.", "Mâu thuẫn giữa dân tộc Việt Nam với thực dân Pháp trở nên sâu sắc.", "Quân Đồng minh với nhiệm vụ giải giáp quân Nhật chưa tiến vào nước ta."], a: 2 },
+    { q: "Hành động kịp thời của Đảng và Tổng bộ Việt Minh khi nhận được tin phát xít Nhật sắp đầu hàng quân Đồng Minh là", o: ["Thành lập Ủy ban dân tộc giải phóng Việt Nam.", "Tổ chức Đại hội Quốc dân ở Tân Trào.", "Thành lập Chính phủ cách mạng lâm thời.", "Thành lập Ủy ban Khởi nghĩa toàn quốc."], a: 3 },
+    { q: "Đảng, Chính phủ và Chủ tịch Hồ Chí Minh quyết định phát động cuộc kháng chiến toàn quốc chống thực dân Pháp xâm lược (19/12/1946) là do", o: ["Việt Nam đã tranh thủ được sự ủng hộ của Liên Xô và một số nước khác.", "quá trình chuẩn bị lực lượng của Việt Nam cho cuộc kháng chiến đã hoàn tất.", "Pháp ráo riết chuẩn bị lực lượng quân sự để tiến hành xâm lược Việt Nam.", "Việt Nam không thể tiếp tục sử dụng biện pháp hòa bình với Pháp được nữa."], a: 3 },
+    { q: "Nội dung nào không phản ánh đúng tình hình Việt Nam những năm đầu sau Hiệp định Giơnevơ (1954)?", o: ["Mĩ nhảy vào miền Nam thay chân Pháp, dựng lên chính quyền Ngô Đình Diệm.", "Đất nước tạm thời bị chia cắt thành hai miền với hai chế độ chính trị khác nhau.", "Cách mạng dân tộc dân chủ nhân dân được hoàn thành trên phạm vi cả nước.", "Miền Bắc nước ta hoàn toàn giải phóng, tiến lên xây dựng chủ nghĩa xã hội."], a: 2 },
+    { q: "Văn kiện nào sau đây do Quốc hội Việt Nam ban hành, tạo cơ sở pháp lý để bảo vệ chủ quyền biển đảo của đất nước?", o: ["Công ước Liên hợp quốc về Luật biển.", "Tuyên bố về ứng xử của các bên ở Biển Đông.", "Luật biển Việt Nam.", "Hiến chương Liên hợp quốc."], a: 2 },
+    { q: "Về kinh tế, trong đường lối Đổi mới đất nước từ năm 2006 đến nay, Đảng Cộng sản Việt Nam chủ trương", o: ["thực hiện tiến bộ, dân chủ và công bằng xã hội.", "tiếp tục đẩy mạnh công nghiệp hóa, hiện đại hóa.", "phát triển nền kinh tế tự nhiên, tự cấp, tự túc.", "tăng cường sự lãnh đạo của Đảng Cộng sản."], a: 1 },
+    { q: "Chiến dịch nào dưới đây là chiến dịch chủ động tiến công lớn đầu tiên của bộ đội chủ lực Việt Nam trong cuộc kháng chiến chống thực dân Pháp (1945-1954)?", o: ["Thượng Lào năm 1954.", "Điện Biên Phủ năm 1954.", "Việt Bắc thu - đông năm 1947.", "Biên giới thu - đông năm 1950."], a: 3 },
+    { q: "Cách mạng miền Nam chuyển từ giữ gìn lực lượng sang thế tiến công, gắn liền với thắng lợi của", o: ["cuộc Tổng tiến công và nổi dậy Xuân 1968.", "phong trào “Đồng khởi” (1959-1960).", "cuộc Tổng tiến công và nổi dậy Xuân 1975.", "cuộc Tiến công chiến lược năm 1972."], a: 1 },
+    { q: "Kết hợp sức mạnh dân tộc với sức mạnh thời đại là một trong những bài học quan trọng của kháng chiến bảo vệ Tổ quốc của Việt Nam từ 1945, trong đó", o: ["sức mạnh dân tộc là yếu tố hỗ trợ.", "sức mạnh thời đại là yếu tố chủ quan.", "sức mạnh dân tộc là yếu tố quyết định.", "sức mạnh thời đại là yếu tố quyết định."], a: 2 },
+    { q: "Nội dung nào sau đây không phản ánh đúng đường lối đổi mới của Đảng Cộng sản Việt Nam giai đoạn 1986 – 1995 về mặt kinh tế?", o: ["Xây dựng Nhà nước pháp quyền của dân, do dân, vì dân.", "Mở rộng, nâng cao hiệu quả của hoạt động kinh tế đối ngoại.", "Xây dựng cơ chế thị trường có sự quản lý của Nhà nước.", "Đổi mới cơ chế quản lý, xóa bỏ cơ chế tập trung, bao cấp."], a: 0 },
+    { q: "Một trong những đặc điểm của Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam là", o: ["giành chính quyền ở nông thôn rồi tiến vào thành thị.", "diễn ra đồng thời với cuộc chiến tranh thế giới thứ hai.", "có sự lãnh đạo thống nhất của Đảng Cộng sản Việt Nam.", "diễn ra và giành thắng lợi nhanh chóng, ít đổ máu."], a: 3 },
+    { q: "Nội dung nào sau đây phản ánh đúng nghệ thuật chỉ đạo khởi nghĩa giành chính quyền trong Cách mạng tháng Tám năm 1945 ở Việt Nam?", o: ["Giành chính quyền ở các đô thị lớn rồi tỏa về các vùng nông thôn.", "Kết hợp khởi nghĩa giành chính quyền ở cả nông thôn và thành thị.", "Giành chính quyền ở vùng nông thôn để bao vây rồi tiến vào thành thị.", "Khởi nghĩa giành chính quyền ở trung ương rồi tiến về các địa phương."], a: 1 },
+    { q: "Một trong những điểm tương đồng giữa Cách mạng tháng Tám năm 1945 với cuộc kháng chiến chống thực dân Pháp (1945 - 1954) ở Việt Nam là", o: ["có sự giúp đỡ của các nước xã hội chủ nghĩa.", "đấu tranh ngoại giao giữ vai trò quyết định thắng lợi.", "kết hợp sức mạnh dân tộc và sức mạnh thời đại.", "có chính quyền dân chủ nhân dân trong cả nước."], a: 2 },
+    { q: "Bài học kinh nghiệm nào sau đây được rút ra của cuộc kháng chiến chống Mỹ cứu nước (1954-1975) vẫn còn nguyên giá trị đối với ngày nay?", o: ["Kiên trì sự lãnh đạo của Đảng Cộng sản Việt Nam.", "Kiên quyết sử dụng bạo lực giải quyết tranh chấp.", "Thực hiện cùng lúc nhiều nhiệm vụ cách mạng mới.", "Tranh thủ tối đa sự viện trợ từ các nước đồng minh."], a: 0 },
+    { q: "Nghệ thuật quân sự nào sau đây mang tính truyền thống, được Đảng Cộng sản Việt Nam phát triển sáng tạo trong các cuộc kháng chiến bảo vệ Tổ quốc từ năm 1945 đến nay?", o: ["Kết hợp sức mạnh dân tộc với sức mạnh thời đại.", "Kết hợp đấu tranh chính trị, quân sự và binh vận.", "Chiến tranh nhân dân, phát huy tinh thần đoàn kết.", "Kết hợp chặt chẽ lực lượng vũ trang ba thứ quân."], a: 2 },
+    { q: "Nội dung nào của đường lối đổi mới ở Việt Nam (từ tháng 12-1986) phù hợp với xu thế phát triển của thế giới cuối thế kỷ XX?", o: ["Tăng cường quan hệ kinh tế đối ngoại với các nước thuộc địa.", "Xây dựng kinh tế kế hoạch hóa tập trung theo định hướng mới.", "Lấy việc đổi mới kinh tế làm trọng tâm trong tiến trình thực hiện.", "Đảm bảo sự lãnh đạo của nhà nước pháp quyền xã hội chủ nghĩa."], a: 2 },
+    { q: "Trong giai đoạn đầu của cuộc kháng chiến toàn quốc chống thực dân Pháp (1946–1950), quân dân Việt Nam không giành thắng lợi quân sự nào sau đây?", o: ["Chiến dịch Biên giới thu – đông", "Chiến dịch Việt Bắc thu đông", "Cuộc chiến đấu ở các đô thị phía Bắc vĩ tuyến 16", "Chiến dịch Điện Biên Phủ."], a: 3 },
+    { q: "Thắng lợi của phong trào Đồng khởi (1959-1960) ở miền Nam Việt Nam đã", o: ["làm phá sản chiến lược Chiến tranh đặc biệt của Mĩ.", "chuyển cách mạng miền Nam từ thế giữ gìn lực lượng sang thế tiến công.", "làm sụp đổ hoàn toàn chính quyền tay sai Ngô Đình Diệm.", "trực tiếp buộc Mĩ đưa quân đội tham chiến tại chiến trường miền Nam."], a: 1 },
+    { q: "Văn kiện nào sau đây do Quốc hội Việt Nam ban hành, tạo cơ sở pháp lý để bảo vệ chủ quyền biển đảo của đất nước?", o: ["Công ước Liên hợp quốc về Luật biển", "Tuyên bố về ứng xử của các bên ở Biển Đông", "Luật biển Việt Nam", "Hiến chương Liên hợp quốc"], a: 2 },
+    { q: "Nhận xét nào sau đây là đúng về đường lối Đổi mới đất nước do Đảng Cộng sản Việt Nam đề ra trong giai đoạn 1986-1995?", o: ["Đổi mới là thay đổi các mục tiêu của chủ nghĩa xã hội.", "Trọng tâm của công cuộc đổi mới là kinh tế, chính trị.", "Thay đổi mô hình xây dựng chủ nghĩa xã hội thích hợp.", "Đổi mới tuần tự từ kinh tế đến chính trị, văn hóa, xã hội."], a: 2 },
+    { q: "Cách mạng tháng Tám 1945 ở Việt Nam có đặc điểm nào sau đây?", o: ["Đối tượng đấu tranh chủ yếu là giai cấp tư sản.", "Nhiệm vụ chủ yếu là chống chủ nghĩa thực dân mới.", "Nhiệm vụ chủ yếu là chống lại chế độ phong kiến.", "Sử dụng bạo lực cách mạng của quần chúng."], a: 3 }
+];
+
+// Phần II. Đúng / Sai Lịch sử 12 (25 ý từ 3 ảnh đề)
+const hisTf = [
+    { q: "Câu 1a (CM tháng Tám): Cách mạng tháng Tám năm 1945 đã giải quyết được thành công vấn đề cơ bản của một cuộc cách mạng xã hội và mang tầm vóc thời đại.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 1b (CM tháng Tám): Thời cơ “có một không hai” nhắc đến trong đoạn tư liệu bắt đầu xuất hiện từ khi Nhật đầu hàng Đồng minh đến khi quân Đồng minh kéo vào Đông Dương theo quy định.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 1c (CM tháng Tám): Lực lượng trung gian ngả hẳn về phía cách mạng là một trong những biểu hiệu cho thấy thời cơ của Cách mạng tháng Tám (1945) đã chín muồi.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 1d (CM tháng Tám): Tổng khởi nghĩa tháng Tám năm 1945 là điển hình của nghệ thuật phân tích thời cơ, chớp thời cơ và đẩy lùi nguy cơ của Đảng hoàn thành ngay khi cách mạng thành công.", o: ["Đúng", "Sai"], a: 1 },
+
+    { q: "Câu 2a (Đồng khởi): Tư liệu đề cập đến cuộc đấu tranh chống đế quốc Mĩ của nhân dân miền Bắc Việt Nam.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 2b (Đồng khởi): Đồng khởi đã giáng đòn nặng nề vào âm mưu xâm lược Việt Nam của đế quốc Mĩ.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 2c (Đồng khởi): Tính chất nổi bật của Cách mạng tháng Tám (1945) và phong trào Đồng khởi (1959–1960) là tính dân tộc.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 2d (Đồng khởi): Đặc điểm nổi bật của phong trào Đồng khởi là giữ vững, phát huy thế tiến công trên chiến trường miền Nam.", o: ["Đúng", "Sai"], a: 1 },
+
+    { q: "Câu 3a (Đổi mới): Theo quan niệm của Đảng Cộng sản Việt Nam, Đổi mới đất nước là thay đổi về biện pháp, bước đi và mục tiêu xây dựng chủ nghĩa xã hội.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 3b (Đổi mới): Đổi mới toàn diện và đồng bộ là một trong những nội dung cơ bản của đường lối Đổi mới đất nước của Đảng Cộng sản Việt Nam từ năm 1986 đến nay.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 3c (Đổi mới): Đường lối đổi mới của Đảng Cộng sản Việt Nam không chỉ đáp ứng yêu cầu bức thiết của dân tộc mà còn phù hợp với xu thế phát triển của thế giới sau chiến tranh lạnh.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 3d (Đổi mới): Đảng Cộng sản Việt Nam xác định trọng tâm của công cuộc Đổi mới đất nước là kinh tế vì đây là nhân tố quyết định tạo nên sức mạnh tổng hợp của mỗi quốc gia hiện nay.", o: ["Đúng", "Sai"], a: 0 },
+
+    { q: "Câu 4a (Đổi mới): Trong đường lối Đổi mới đất nước từ năm 1986, Đảng Cộng sản Việt Nam chủ trương bác bỏ cơ chế kinh tế quan liêu, bao cấp.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 4b (Đổi mới): Theo Trường Chinh, cơ chế quản lý kinh tế cũ đã đi ngược lại với quy luật khách quan và đổi mới đất nước chính là cách khắc phục những sai lầm của Đảng và Nhà nước.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 4c (Đổi mới): Xây dựng và phát triển nền kinh tế thị trường tự do là nhiệm vụ xuyên suốt trong đường lối Đổi mới đất nước của Đảng Cộng sản Việt Nam qua các giai đoạn.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 4d (Đổi mới): Việc thay đổi cơ chế quản lý kinh tế của Đảng Cộng sản Việt Nam từ năm 1986 là một trong những biểu hiện của sự thay đổi biện pháp xây dựng chủ nghĩa xã hội.", o: ["Đúng", "Sai"], a: 0 },
+
+    { q: "Câu 5a (Ngoại giao): Các nước Đồng minh đã bắt đầu thiết lập quan hệ ngoại giao với Việt Nam ngay sau khi nước Việt Nam Dân chủ Cộng hòa ra đời.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 5b (Ngoại giao): Hiệp định Sơ bộ (1946) đã chuyển mối quan hệ Việt – Pháp từ đối đầu sang đối thoại.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 5c (Ngoại giao): Đoạn tư liệu đề cập đến các hoạt động ngoại giao của Chính phủ Việt Nam Dân chủ Cộng hòa trong cuộc kháng chiến chống Pháp (1945–1954).", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 5d (Ngoại giao): Hoạt động ngoại giao của Chính phủ Việt Nam Dân chủ Cộng hòa trong những năm 1946–1954 góp phần buộc thực dân Pháp phải công nhận các quyền dân tộc cơ bản của ba nước Đông Dương.", o: ["Đúng", "Sai"], a: 0 },
+
+    { q: "Câu 6a (CM tháng Tám): Thắng lợi của lực lượng Đồng minh trong cuộc chiến chống phát xít, trực tiếp là phát xít Nhật là nguyên nhân khách quan dẫn đến thắng lợi của cách mạng tháng Tám năm 1945 ở Việt Nam.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 6b (CM tháng Tám): Cách mạng tháng Tám năm 1945 ở Việt Nam thắng lợi là do nhiều nhân tố chủ quan và khách quan, trong đó nhân tố chủ quan đóng vai trò hỗ trợ.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 6c (CM tháng Tám): Những truyền thống dân tốt đẹp của dân tộc được phát huy là một trong những nhân tố làm nên thắng lợi của cách mạng tháng Tám năm 1945.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 6d (CM tháng Tám): Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam diễn ra và giành thắng lợi nhanh chóng trong vòng 15 ngày nhưng là kết quả của quá trình chuẩn bị chu đáo suốt 15 năm.", o: ["Đúng", "Sai"], a: 0 },
+
+    { q: "Câu 7a (Ý nghĩa): Về mặt quốc tế, Cách mạng tháng Tám đã góp phần cổ vũ các dân tộc thuộc địa và phụ thuộc đứng lên đấu tranh tự giải phóng.", o: ["Đúng", "Sai"], a: 0 }
+];
+
+const historyQuestions = [
+    ...hisMcq,
+    ...hisTf
+];
+
+const bioMcq = [
+    { q: "Phân tử nào làm khuôn mẫu cho quá trình dịch mã?", o: ["mRNA.", "Mạch mã gốc của DNA.", "Mạch mã hóa của DNA.", "tRNA."], a: 0 },
+    { q: "Quá trình nhân đôi DNA được thực hiện theo nguyên tắc gì?", o: ["Nguyên tắc bổ sung và nguyên tắc bán bảo toàn.", "Nguyên tắc bổ sung và nguyên tắc bảo toàn.", "Mạch liên tục hướng vào, mạch gián đoạn hướng ra chạc ba tái bản.", "Mạch liên tục hướng ra, mạch gián đoạn hướng vào chạc ba tái bản."], a: 0 },
+    { q: "Trong công nghệ DNA tái tổ hợp, enzyme nào dãn cầu nối với plasmid?", o: ["Restrictase.", "RNA polymerase.", "DNA polymerase.", "Ligase."], a: 3 },
+    { q: "Ở một loài động vật, allele A quy định mắt đen trội hoàn toàn so với allele a quy định mắt xanh. Phép lai nào sau đây có thể cho đời con xuất hiện cả mắt đen và mắt xanh?", o: ["AA × aa.", "AA × AA.", "Aa × AA.", "Aa × Aa."], a: 3 },
+    { q: "Ở một giống lúa, mỗi gene quy định một tính trạng, hạt dài trội hoàn toàn so với hạt tròn. Lai hai dòng thuần chủng hạt tròn và hạt dài, thu được F1 toàn hạt dài. Cho F1 tự thụ phấn thu được F2. Trong số các hạt dài ở F2, tỉ lệ cây có kiểu gene đồng hợp trội là bao nhiêu?", o: ["1/4.", "1/3.", "3/4.", "2/3."], a: 1 },
+    { q: "Cơ sở tế bào học của quy luật phân li của Mendel là gì?", o: ["Sự nhân đôi của NST trong kì trung gian.", "Sự phân li của cặp NST tương đồng trong giảm phân và sự tổ hợp của chúng trong thụ tinh.", "Sự phân li của các cặp NST tương đồng trong giảm phân.", "Sự trao đổi chéo giữa các chromatid chị em trong nguyên phân."], a: 1 },
+    { q: "Ở thực vật, lai hai loài thực vật thuần chủng hoa đỏ và hoa trắng thu được F1 toàn hoa đỏ. Cho F1 tự thụ phấn, F2 có tỉ lệ 9 hoa đỏ : 7 hoa trắng. Biết màu hoa do hai cặp gene phân li độc lập tương tác bổ sung quy định. Cho F1 lai với cây đồng hợp lặn về cả hai cặp gene, đời con có tỉ lệ kiểu hình nào?", o: ["100% hoa trắng.", "75% hoa đỏ và 25% hoa trắng.", "25% hoa đỏ và 75% hoa trắng.", "100% hoa đỏ."], a: 2 },
+    { q: "Ở một loài thực vật, mỗi gene quy định một tính trạng, allele trội là trội hoàn toàn, hai gene liên kết hoàn toàn. Phép lai nào cho đời con có tỉ lệ kiểu hình 1 : 1?", o: ["AB/ab × AB/ab.", "AB/ab × ab/ab.", "Ab/aB × AB/ab.", "aB/ab × ab/ab."], a: 1 },
+    { q: "Cơ thể có kiểu gene Ab/aB, cặp gene Dd nằm trên cặp NST khác với cặp NST mang A và B. Tần số hoán vị gene giữa A và B là 40%. Giảm phân bình thường, tỉ lệ mỗi loại giao tử hoán vị là bao nhiêu?", o: ["ABD = ABd = abD = abd = 10%.", "ABD = ABd = abD = abd = 20%.", "ABD = ABd = abD = abd = 10% (nhóm B).", "ABD = ABd = abD = abd = 20% (nhóm D)."], a: 0 },
+    { q: "Ở ruồi giấm, gene A quy định mắt đỏ là trội hoàn toàn so với gene a quy định mắt trắng, các gene này nằm trên nhiễm sắc thể X, không nằm trên nhiễm sắc thể Y. Cho ruồi bố, mẹ giao phối nhau thu được F1 gồm tỉ lệ: 1 đực mắt đỏ: 1 đực mắt trắng: 1 cái mắt đỏ: 1 cái mắt trắng. Biết rằng mọi diễn biến diễn ra bình thường, không xuất hiện đột biến mới. Kiểu gene của ruồi bố mẹ là", o: ["X^AY × X^AX^a.", "X^aY × X^AX^A.", "X^aY × X^AX^a.", "X^AY × X^AX^A."], a: 2 },
+    { q: "Đặc điểm nào sau đây không đúng với thể tam bội (3n)?", o: ["Luôn tạo được giao tử bình thường và sinh sản hữu tính bình thường.", "Có ba bộ NST đơn bội trong tế bào sinh dưỡng.", "Ở thực vật, tế bào có kích thước lớn hơn thể lưỡng bội tương ứng.", "Thường gặp ở thực vật hơn ở động vật."], a: 0 },
+    { q: "Ở người, xét một bệnh do đột biến gene trong DNA ti thể. Bố mắc bệnh, mẹ không đột biến. Giả sử ti thể chỉ di truyền theo dòng mẹ và không phát sinh đột biến mới. Các con có đặc điểm nào?", o: ["Không mang gene đột biến đang xét.", "50% mang gene đột biến đang xét.", "100% mang gene đột biến đang xét.", "Chỉ con trai mang gene đột biến đang xét."], a: 0 },
+    { q: "Trong quá trình tái bản DNA, enzyme ligase (enzyme nối) có vai trò gì?", o: ["Tách hai mạch đơn của phân tử DNA.", "Nối các đoạn okazaki với nhau.", "Tháo xoắn phân tử DNA.", "Tổng hợp và kéo dài mạch mới."], a: 1 },
+    { q: "Trong mã di truyền chuẩn, ba bộ ba kết thúc dịch mã là", o: ["UAG, UAA, UGA.", "UUG, UGA, UAG.", "UGU, UAA, UAG.", "UUG, UAA, UGA."], a: 0 },
+    { q: "Trong cơ chế điều hòa hoạt động của operon Lac ở vi khuẩn E.coli, vùng khởi động (promoter) có chức năng gì?", o: ["Nơi mà chất cảm ứng có thể liên kết để khởi đầu phiên mã.", "Những trình tự nucleotide đặc biệt, tại đó protein ức chế có thể liên kết làm ngăn cản sự phiên mã.", "Những trình tự nucleotide mang thông tin mã hóa cho phân tử protein ức chế.", "Nơi mà RNA polymerase bám vào và khởi đầu phiên mã."], a: 3 },
+    { q: "Trong trường hợp gene trội không hoàn toàn, tỉ lệ phân li kiểu hình 1:1 ở F1 sẽ xuất hiện trong kết quả của phép lai nào dưới đây?", o: ["Aa × Aa.", "aa × aa.", "AA × Aa.", "AA × AA."], a: 2 },
+    { q: "Theo di truyền học hiện đại, sự phân li của cặp nhân tố di truyền trong quy luật phân li của Mendel chính là sự phân li của thành phần nào về các giao tử?", o: ["Một NST.", "Một cặp NST không tương đồng.", "Cặp allele của một gene.", "Hai gene không allele."], a: 2 },
+    { q: "Ở thỏ, một gene có hai allele quy định màu lông, lông đen trội hoàn toàn so với lông trắng. Lai thỏ đen với thỏ trắng thu được F1 toàn lông đen. Cho F1 giao phối với nhau, F2 có tỉ lệ 75% lông đen : 25% lông trắng. Kiểu gene F1 và quy luật di truyền tương ứng là gì?", o: ["100% Aa; quy luật phân li.", "1 aa : 1 AA; quy luật phân li.", "100% Aa; quy luật phân li độc lập.", "1 aa : 1 AA; quy luật phân li độc lập."], a: 0 },
+    { q: "Ở cây hoa mõm chó (Antirrhinum majus L.), màu sắc của hoa do một gene có hai allele có tương tác trội không hoàn toàn quy định. Khi thực hiện phép lai giữa hai cây thuần chủng có hoa màu đỏ và hoa màu trắng thu được các cây F1. Khi cho các cây F1 tự thụ phấn sẽ thu được các cây F2 có:", o: ["1 kiểu gene và 1 kiểu hình.", "3 kiểu gene và 2 kiểu hình.", "4 kiểu gene và 3 kiểu hình.", "3 kiểu gene và 3 kiểu hình."], a: 3 },
+    { q: "Ở một loài thực vật, hai gene liên kết hoàn toàn, mỗi gene quy định một tính trạng. Phép lai nào cho đời con có tỉ lệ kiểu gene 1 : 2 : 1?", o: ["AB/ab × AB/ab.", "aB/ab × ab/ab.", "Ab/ab × AB/aB.", "AB/ab × AB/aB."], a: 0 },
+    { q: "Cơ thể có kiểu gene AB/ab Dd, cặp gene Dd nằm trên cặp NST khác với cặp NST mang A và B. Tần số hoán vị gene giữa A và B là 20%. Giảm phân bình thường, tỉ lệ mỗi loại giao tử hoán vị là bao nhiêu?", o: ["ABD = ABd = abD = abd = 5%.", "ABD = ABd = abD = abd = 10%.", "AbD = Abd = aBD = aBd = 5%.", "AbD = Abd = aBD = aBd = 10%."], a: 0 },
+    { q: "Ở ruồi giấm, gene A quy định mắt đỏ là trội hoàn toàn so với gene a quy định mắt trắng, các gene này nằm trên nhiễm sắc thể X, không nằm trên nhiễm sắc thể Y. Cho ruồi bố, mẹ giao phối nhau thu được F1 gồm tỉ lệ: 1 đực mắt trắng: 1 cái mắt đỏ. Biết rằng mọi diễn biến diễn ra bình thường, không xuất hiện đột biến mới. Kiểu gene của ruồi bố mẹ là", o: ["X^AY × X^aX^a.", "X^AY × X^AX^A.", "X^aY × X^AX^a.", "X^AY × X^AX^A."], a: 2 },
+    { q: "Những cơ thể sinh vật mà bộ nhiễm sắc thể trong tế bào sinh dưỡng là một bội số của bộ đơn bội, lớn hơn 2n (3n hoặc 4n, 5n, ...) thuộc dạng nào trong các dạng đột biến sau đây?", o: ["Thể đa bội.", "Thể đơn bội.", "Thể lệch bội (dị bội).", "Thể lượng bội."], a: 0 },
+    { q: "Trong thí nghiệm lai thuận nghịch, kết quả đời con luôn giống kiểu hình của mẹ. Trong điều kiện các tính trạng biểu hiện hoàn toàn và không có hiệu ứng của môi trường, kết quả này gợi ý kiểu di truyền nào?", o: ["Di truyền liên kết NST Y.", "Di truyền phân li độc lập.", "Di truyền ngoài nhân.", "Di truyền liên kết NST X."], a: 2 },
+    { q: "Trong quá trình dịch mã, phân tử nào vận chuyển amino acid tới ribosome?", o: ["DNA.", "mRNA.", "tRNA.", "rRNA."], a: 2 },
+    { q: "Trong quá trình nhân đôi ADN, trên một mạch mã gốc, mạch ADN mới được tổng hợp liên tục, còn trên mạch khuôn còn lại, mạch ADN mới được tổng hợp ngắt quãng theo từng đoạn. Hiện tượng này xảy ra do", o: ["mạch mới luôn được tổng hợp theo chiều tháo xoắn của ADN.", "mạch mới luôn được tổng hợp theo chiều 5' → 3'.", "mạch mới luôn được tổng hợp theo chiều 3' → 5'.", "mạch mới luôn được tổng hợp theo hướng ngược chiều tháo xoắn của ADN."], a: 1 },
+    { q: "Trong cơ chế điều hòa hoạt động của operon lac ở E. coli, gene điều hòa lacI có chức năng gì?", o: ["Mã hóa enzyme phân giải lactose.", "Là vị trí RNA polymerase bám vào.", "Mã hóa protein ức chế có khả năng liên kết với vùng vận hành.", "Mã hóa protein cấu tạo ribosome."], a: 2 },
+    { q: "Phương pháp lai và phân tích cơ thể lai của Mendel gồm các bước: (1) Đưa ra giả thuyết giải thích kết quả và kiểm chứng giả thuyết; (2) Lai các dòng thuần chủng khác nhau về một hoặc một số tính trạng, phân tích kết quả ở các thế hệ; (3) Tạo các dòng thuần chủng; (4) Sử dụng toán xác suất để phân tích kết quả lai. Trình tự đúng là", o: ["(2) → (3) → (4) → (1).", "(1) → (2) → (4) → (3).", "(3) → (2) → (4) → (1).", "(1) → (2) → (3) → (4)."], a: 2 },
+    { q: "Cơ sở tế bào học của quy luật phân li độc lập là gì?", o: ["Các gene cùng nằm trên một NST luôn di truyền cùng nhau.", "Các NST tương đồng không phân li trong giảm phân.", "Các cặp NST tương đồng phân li độc lập và tổ hợp tự do trong quá trình hình thành giao tử và thụ tinh.", "Các NST chỉ nhân đôi trong quá trình thụ tinh."], a: 2 },
+    { q: "Ở một loài thực vật, allele N quy định hoa tím trội hoàn toàn so với allele n quy định hoa trắng. Lai hai cây hoa tím dị hợp, tỉ lệ cây hoa tím đồng hợp trong toàn bộ đời con là bao nhiêu?", o: ["1/4.", "1/2.", "3/4.", "1/3."], a: 0 },
+    { q: "Ở một loài thực vật, kiểu gene AA quy định hoa đỏ, Aa quy định hoa hồng, aa quy định hoa trắng. Cho hai cây hoa hồng lai với nhau, tỉ lệ kiểu hình đời con là", o: ["3 đỏ : 1 trắng.", "1 đỏ : 2 hồng : 1 trắng.", "1 hồng : 1 trắng.", "100% hoa hồng."], a: 1 },
+    { q: "Cơ thể có kiểu gene Ab/aB Dd, hai gene A và B liên kết hoàn toàn, gene D nằm trên cặp NST khác. Giảm phân bình thường, cơ thể tạo ra bao nhiêu loại giao tử?", o: ["4.", "8.", "2.", "16."], a: 0 },
+    { q: "Ở một loài thực vật, gene R quy định hạt tròn trội hoàn toàn so với r quy định hạt nhăn, gene Y quy định hoa vàng trội hoàn toàn so với y quy định hoa trắng. Hai gene nằm trên cùng một NST. Lai phân tích cây dị hợp hai cặp gene có kiểu gene RY/ry, thu được 200 cây, trong đó 40 cây có kiểu hình tái tổ hợp. Giả sử sức sống các kiểu gene như nhau. Tần số hoán vị gene là", o: ["10%.", "80%.", "40%.", "20%."], a: 3 },
+    { q: "Dựa vào sơ đồ cơ chế xác định giới tính ở gà, nhận định nào sau đây sai?", o: ["Gà mái có 76 NST thường và 2 NST giới tính khác nhau.", "Gà trống có 76 NST thường và 2 NST giới tính giống nhau.", "Theo lí thuyết, tỉ lệ gà trống : gà mái ở đời con là 1 : 1.", "Giới tính đời con phụ thuộc hoàn toàn vào loại giao tử của gà trống."], a: 3 },
+    { q: "Hình sau đây mô tả cơ chế dẫn đến dạng đột biến cấu trúc NST nào?", o: ["Chuyển đoạn NST.", "Đảo đoạn NST.", "Mất đoạn NST.", "Lặp đoạn NST."], a: 1 },
+    { q: "Ở người, xét một bệnh do đột biến gene ti thể. Mẹ mắc bệnh, bố bình thường. Biết tất cả bản sao của gene đang xét trong ti thể của mẹ đều mang đột biến, đột biến luôn biểu hiện thành bệnh, ti thể chỉ di truyền theo dòng mẹ và không phát sinh đột biến mới. Tỉ lệ con mắc bệnh là", o: ["100%.", "50%.", "75%.", "25%."], a: 0 },
+    { q: "Phát biểu nào sau đây đúng về mã di truyền?", o: ["Mã bộ ba được đọc trên mRNA theo chiều 3' → 5'.", "Mỗi bộ ba mã hóa nhiều loại amino acid.", "Các bộ ba được đọc chồng lên nhau.", "Mã bộ ba được đọc liên tục trên mRNA theo chiều 5' → 3'."], a: 3 },
+    { q: "Trình tự 7 amino acid đầu mạch của chuỗi β-globin trong hemoglobin bình thường (Hb.A) và hemoglobin biến đổi (Hb.S) như sau: Hb.A: Valine – Histidine – Leucine – Threonine – Proline – Glutamic acid – Glutamic acid. Hb.S: Valine – Histidine – Leucine – Threonine – Proline – Valine – Glutamic acid. Sự thay thế amino acid nào xảy ra ở Hb.S?", o: ["Valine ở vị trí 1 thành leucine.", "Histidine ở vị trí 2 thành valine.", "Glutamic acid ở vị trí 6 thành valine.", "Glutamic acid ở vị trí 7 thành valine."], a: 2 },
+    { q: "Ở một gene xảy ra đột biến thay thế một cặp nucleotide này bằng một cặp nucleotide khác nhưng số lượng và trình tự amino acid trong chuỗi polypeptide vẫn không thay đổi. Giải thích nào sau đây là đúng?", o: ["Mã di truyền là mã bộ ba.", "Nhiều bộ ba khác nhau cùng mã hóa cho một loại amino acid.", "Một bộ ba mã hóa cho nhiều loại amino acid.", "Tất cả các loài sinh vật đều có chung một bộ mã di truyền, trừ một vài ngoại lệ."], a: 1 },
+    { q: "Đối tượng nghiên cứu thí nghiệm của Mendel để tìm ra các quy luật di truyền phân li và phân li độc lập là gì?", o: ["Ruồi giấm.", "Chuột.", "Đậu Hà Lan.", "Vi khuẩn E. coli."], a: 2 },
+    { q: "Theo di truyền học hiện đại, trong tế bào sinh dưỡng lưỡng bội bình thường, hai allele của một gene nằm trên NST thường có vị trí như thế nào?", o: ["Nằm tại hai locus khác nhau trên cùng một NST.", "Nằm trên hai NST không tương đồng.", "Nằm ở vị trí bất kì trong tế bào.", "Nằm tại cùng một locus trên hai NST tương đồng."], a: 3 },
+    { q: "Ở một loài động vật, lông đen trội hoàn toàn so với lông trắng, do một gene có hai allele quy định. Lai cá thể lông đen dị hợp với cá thể lông trắng, tỉ lệ kiểu hình đời con là", o: ["1 đen : 1 trắng.", "3 đen : 1 trắng.", "100% đen.", "100% trắng."], a: 0 },
+    { q: "Ở cây hoa phấn kiểu gene đồng hợp DD quy định màu hoa đỏ, Dd quy định màu hoa hồng và dd quy định màu hoa trắng. Biết không phát sinh đột biến mới. Phép lai giữa cây hoa hồng với hoa trắng sẽ xuất hiện tỉ lệ kiểu hình:", o: ["1 hồng : 1 trắng.", "1 đỏ : 1 trắng.", "1 đỏ : 1 hồng.", "1 đỏ : 2 hồng : 1 trắng."], a: 0 },
+    { q: "Ở cà chua lưỡng bội, A quy định thân cao trội hoàn toàn so với a quy định thân thấp, B quy định quả tròn trội hoàn toàn so với b quy định quả bầu dục. Hai gene liên kết hoàn toàn. Phép lai nào cho tỉ lệ kiểu hình 1 : 1 : 1 : 1?", o: ["AB/ab × ab/ab.", "Ab/aB × ab/ab.", "Ab/ab × aB/ab.", "Ab/ab × AB/aB."], a: 1 },
+    { q: "Nhận định nào sau đây đúng về hoán vị gene?", o: ["Hoán vị gene tạo ra các tổ hợp allele mới do trao đổi chéo giữa hai chromatid không chị em của cặp NST tương đồng.", "Không làm xuất hiện các tổ hợp allele mới.", "Tần số hoán vị gene bằng tỉ lệ phần trăm giao tử liên kết.", "Tần số hoán vị gene luôn lớn hơn hoặc bằng 50%."], a: 0 },
+    { q: "Ở người, bệnh máu khó đông do allele lặn h nằm trên NST X quy định, allele trội H quy định tình trạng máu đông bình thường. Một gia đình có bố và con trai đều mắc bệnh máu khó đông, mẹ bình thường, không phát sinh đột biến mới. Nhận định nào dưới đây là đúng?", o: ["Con trai đã nhận allele gây bệnh từ bố.", "Mẹ có kiểu gene X^HX^H.", "Mẹ mang allele gây bệnh ở trạng thái dị hợp X^HX^h.", "Con gái của cặp vợ chồng này chắc chắn mắc bệnh."], a: 2 },
+    { q: "Người ta có thể sử dụng dạng đột biến cấu trúc nào sau đây để loại bỏ những gene không mong muốn ra khỏi NST trong chọn giống cây trồng?", o: ["Đột biến chuyển đoạn NST.", "Đột biến mất đoạn NST.", "Đột biến đảo đoạn NST.", "Đột biến lặp đoạn NST."], a: 1 },
+    { q: "Ở người, một dạng bệnh động kinh do đột biến gene ti thể gây ra. Biết ti thể chỉ di truyền theo dòng mẹ, tất cả bản sao của gene đang xét trong ti thể của mẹ đều mang đột biến, đột biến luôn biểu hiện thành bệnh và không phát sinh đột biến mới. Phát biểu nào không đúng?", o: ["Bệnh chỉ gặp ở nữ giới.", "Bố mắc bệnh, mẹ không mang đột biến thì tất cả con trai mắc bệnh.", "Bố mắc bệnh, mẹ không mang đột biến thì tất cả con gái mắc bệnh.", "Mẹ mắc bệnh, bố bình thường thì tất cả con của họ mắc bệnh."], a: 3 },
+    { q: "Trong quá trình phiên mã, RNA polymerase tổng hợp RNA theo chiều nào?", o: ["3' → 5'.", "5' → 3'.", "Từ hai đầu vào giữa.", "Không theo chiều xác định."], a: 1 },
+    { q: "Một đoạn DNA mạch kép có 120 cặp nucleotide, trong đó có 40 cặp G-C. Số liên kết hydrogen của đoạn DNA là bao nhiêu?", o: ["240.", "260.", "280.", "360."], a: 2 },
+    { q: "Khi môi trường không có lactose, protein ức chế của operon lac thường liên kết với vùng nào để ngăn cản phiên mã các gene cấu trúc?", o: ["Vùng vận hành.", "Vùng kết thúc dịch mã.", "Gene lacZ.", "Gene lacI."], a: 0 },
+    { q: "Một đột biến làm mất một cặp nucleotide trong vùng mã hóa của gene, không nằm ở bộ ba kết thúc. Hậu quả trực tiếp thường gặp đối với quá trình dịch mã là gì?", o: ["Tăng gấp đôi số NST.", "Không làm thay đổi khung đọc.", "Mất toàn bộ gene trên NST.", "Thay đổi khung đọc từ vị trí đột biến."], a: 3 },
+    { q: "Cho phép lai AaBb × aabb, hai cặp gene phân li độc lập, mỗi gene quy định một tính trạng và allele trội là trội hoàn toàn. Tỉ lệ đời con biểu hiện cả hai tính trạng trội là", o: ["1/2.", "1/4.", "3/4.", "9/16."], a: 1 },
+    { q: "Cơ thể AB/ab có tần số hoán vị gene 30%. Giảm phân bình thường, tỉ lệ giao tử AB là", o: ["15%.", "30%.", "35%.", "70%."], a: 2 },
+    { q: "Ở người, bệnh mù màu đỏ – lục do allele lặn trên NST X quy định. Mẹ dị hợp, bố bình thường. Không phát sinh đột biến mới. Trong số các con trai, tỉ lệ mắc bệnh là", o: ["50%.", "25%.", "100%.", "0%."], a: 0 },
+    { q: "Một loài có bộ NST lưỡng bội 2n = 24. Tế bào sinh dưỡng của thể một nhiễm có bao nhiêu NST?", o: ["24.", "25.", "22.", "23."], a: 3 },
+    { q: "Dạng đột biến cấu trúc NST nào làm một đoạn NST quay 180° rồi nối lại vào vị trí cũ?", o: ["Mất đoạn.", "Đảo đoạn.", "Lặp đoạn.", "Chuyển đoạn."], a: 1 },
+    { q: "Trong trường hợp điển hình, hội chứng Klinefelter ở người có bộ NST giới tính nào?", o: ["XO.", "XXY.", "XXX.", "D. XXX."], a: 1 },
+    { q: "Trong công nghệ gene, enzyme restrictase có chức năng chủ yếu nào?", o: ["Cắt DNA tại trình tự nhận biết đặc hiệu.", "Nối các đoạn DNA.", "Tổng hợp RNA từ DNA.", "Vận chuyển amino acid."], a: 0 },
+    { q: "Ở một loài thực vật, gene A và B phân li độc lập, mỗi gene quy định một tính trạng, allele trội là trội hoàn toàn. Cho AaBb tự thụ phấn, tỉ lệ cây biểu hiện đúng một tính trạng trội là", o: ["9/16.", "1/16.", "3/16.", "6/16."], a: 3 }
+];
+
+const bioTf = [
+    { q: "Câu 1a (Mendel): Đây là phép lai 2 cặp tính trạng.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 1b (Mendel): X3 và X4 có thể cùng kiểu gene dị hợp 2 cặp gene.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 1c (Mendel): X5 có kiểu gene gồm toàn allele trội.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 1d (Mendel): Xác định tỉ lệ kiểu hình ở F2: X5 : X6 : X7 : X8 lần lượt là 9 : 3 : 3 : 1.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 2a: Bệnh mù màu đỏ – lục, bệnh máu khó đông và bệnh bạch tạng ở người đều có hiện tượng di truyền chéo.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 2b: Gene nằm trên vùng không tương đồng của NST Y được truyền từ bố cho con trai.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 2c: Một người từ đồng bằng lên núi cao thì số lượng hồng cầu thay đổi là triệu chứng của người bị bệnh nào đó khi gặp điều kiện môi trường thích hợp tự động bộc phát.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 2d: Hội chứng Down do thể ba NST số 21 có bộ NST 2n + 1.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 3a: Bệnh hồng cầu hình liềm do đột biến gene dạng thay thế một cặp nucleotide.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 3b: Bệnh bạch tạng do allele lặn trên NST thường có hiện tượng di truyền thẳng.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 3c: Hội chứng Down là do đột biến NST: dạng mất đoạn NST số 21 ở người.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 3d: Ở người đã phát hiện các thể lệch bội như: Turner, Klinefelter, Down.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 4a: Nghiên cứu trẻ đồng sinh cùng trứng giúp đánh giá ảnh hưởng của môi trường đến sự biểu hiện tính trạng.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 4b (Phả hệ): Phả hệ là sơ đồ mô tả sự di truyền của các tính trạng trong một gia đình qua nhiều thế hệ, cho phép xác định được kiểu gene của một số cá thể và quy luật di truyền của tính trạng đó.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 4c: Di truyền tư vấn thực chất là hoạt động đưa ra lời khuyên về khả năng mắc một bệnh di truyền nào đó ở các thế hệ sau của một gia đình.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 4d: Liệu pháp gene là thành tựu giúp sửa chữa các gene bị lỗi, có thể dùng để chữa trị tất cả các bệnh di truyền hiện nay.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 5a (Mendel): X1 và X2 là hai dòng thuần chủng khác nhau về hai cặp tính trạng tương phản.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 5b (Mendel): X3 và X4 đều có kiểu gene dị hợp về hai cặp gene.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 5c (Mendel): Nhóm X6 gồm hai loại kiểu gene và một loại kiểu hình.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 5d (Mendel): Theo lí thuyết, nếu F2 có 2000 cây thì số cây thuộc các nhóm X5 : X6 : X7 : X8 lần lượt là 900 : 600 : 600 : 100.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 6a (Lai phân tích): (1) cho giao tử AB chiếm 100%.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 6b (Lai phân tích): F1 cho 4 loại giao tử bằng nhau.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 6c (Lai phân tích): Kiểu gene của (4) là AaBb và biểu hiện ra kiểu hình hạt vàng, vỏ trơn và chiếm tỉ lệ 25%.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 6d (Lai phân tích): Nếu 1000 tế bào mẹ hạt phấn ở thế hệ P giảm phân và phát triển bình thường thì tạo ra 1000 hạt phấn.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 7a: Bệnh do allele lặn trên NST X: bệnh máu khó đông.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 7b: Bệnh do allele trội nằm trên NST X: còi xương do giảm phosphate máu.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 7c: Bệnh mù màu đỏ – lục do allele lặn nằm trên NST X quy định.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 7d: Bệnh mù màu đỏ – lục thường gặp ở nữ hơn ở nam.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 8a (Lai phân tích): (2) cho giao tử ab chiếm 100%.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 8b (Lai phân tích): Trong bốn loại giao tử của F1, giao tử mang allele A chiếm 50%.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 8c (Lai phân tích): Kiểu gene của (6) là aaBb và biểu hiện ra kiểu hình hạt xanh, vỏ trơn và chiếm tỉ lệ 25%.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 8d (Lai phân tích): Nếu 1000 tế bào mẹ ở thế hệ P giảm phân và phát triển bình thường thì tạo ra 4000 giao tử cái.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 9a (Operon lac): Khi không có lactose, protein ức chế có thể liên kết với vùng vận hành, ngăn cản phiên mã các gene cấu trúc.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 9b (Operon lac): Gene điều hòa lacI là một trong ba gene cấu trúc của operon lac.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 9c (Operon lac): Chất cảm ứng allolactose liên kết với protein ức chế, làm protein này mất khả năng liên kết với vùng vận hành.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 9d (Operon lac): Các gene cấu trúc lacZ, lacY và lacA được dịch mã trực tiếp từ DNA.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 10a (Hoán vị 20%): Cây dị hợp tạo ra hai loại giao tử liên kết AB và ab, mỗi loại chiếm 40%.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 10b (Hoán vị 20%): Hai loại giao tử hoán vị Ab và aB có tổng tỉ lệ là 40%.", o: ["Đúng", "Sai"], a: 1 },
+    { q: "Câu 10c (Hoán vị 20%): Đời con có bốn loại kiểu hình với tỉ lệ 4 : 4 : 1 : 1.", o: ["Đúng", "Sai"], a: 0 },
+    { q: "Câu 10d (Hoán vị 20%): Tỉ lệ cây đời con biểu hiện cả hai tính trạng lặn là 10%.", o: ["Đúng", "Sai"], a: 1 }
+];
+
+const bioShort = [
+    { type: "short", q: "Câu 1: Một phân tử DNA mạch kép chứa 14 cặp G–C và 9 cặp A–T. Phân tử này có bao nhiêu liên kết hydrogen?", ans: ["60"] },
+    { type: "short", q: "Câu 2: Cơ thể có kiểu gene AaBbDdEeFf, các gene phân li độc lập, cho mấy loại giao tử?", ans: ["32"] },
+    { type: "short", q: "Câu 3: Cho phép lai P: AaBb × Aabb, các gene phân li độc lập. Số loại kiểu gene ở F1 là bao nhiêu?", ans: ["6"] },
+    { type: "short", q: "Câu 4: Cơ thể có kiểu gene Ab/aB xảy ra hoán vị với tần số f = 20%. Giao tử Ab được tạo ra với tỉ lệ bao nhiêu %?", ans: ["40", "40%"] },
+    { type: "short", q: "Câu 5: Có bao nhiêu nhận định Đúng về hiện tượng hoán vị gene? (1) Tăng biến dị tổ hợp; (2) f=100% khi xa nhau; (3) f <= 50%; (4) Hai giao tử hoán vị luôn lớn hơn hai giao tử liên kết.", ans: ["2"] },
+    { type: "short", q: "Câu 6: Có bao nhiêu kiểu gene sau đây là thể lệch bội 2n+1? (1)Bb (2)BBB (3)Bbb (4)bbb (5)BBbb (6)Bbbb (7)BBB", ans: ["4"] },
+    { type: "short", q: "Câu 7: Viết liền các số thứ tự theo thứ tự tăng dần của các bệnh do đột biến gene: (1) Bệnh bạch tạng (2) Hội chứng Down.", ans: ["1"] },
+    { type: "short", q: "Câu 8: Trong các bào quan: Ti thể, lục lạp, ribosome, bộ máy Golgi, lưới nội chất, không bào, có bao nhiêu bào quan chứa gene di truyền ngoài nhân?", ans: ["2"] },
+    { type: "short", q: "Câu 9: Một phân tử DNA mạch kép chứa 15 cặp G–C và 11 cặp A–T. Có bao nhiêu liên kết hydrogen?", ans: ["67"] },
+    { type: "short", q: "Câu 10: Cơ thể có kiểu gene AABbDDEe, các gene phân li độc lập, cho mấy loại giao tử?", ans: ["4"] },
+    { type: "short", q: "Câu 11: Cho phép lai P: AaBb × AaBb, các gene phân li độc lập. Số loại kiểu gene ở F1 là bao nhiêu?", ans: ["9"] },
+    { type: "short", q: "Câu 12: Cơ thể có kiểu gene AB/ab xảy ra hoán vị với tần số f = 20%. Giao tử AB được tạo ra với tỉ lệ bao nhiêu %?", ans: ["10", "10%"] },
+    { type: "short", q: "Câu 13: Có bao nhiêu nhận định đúng về vai trò của liên kết gene hoàn toàn?", ans: ["3"] },
+    { type: "short", q: "Câu 14: Có bao nhiêu kiểu gene sau đây có thể tạo giao tử Aa? (1)Aa (2)AAa (3)Aaa (4)aaa (5)AAaa (6)Aaaa (7)AAAA", ans: ["5"] },
+    { type: "short", q: "Câu 15: Viết liền các số thứ tự theo thứ tự tăng dần của các hội chứng do đột biến số lượng NST: (1)Tiếng mèo kêu (2)Edwards (3)Down (4)Bạch tạng (5)Turner.", ans: ["235"] },
+    { type: "short", q: "Câu 16: Một phân tử DNA mạch kép có 120 nucleotide, trong đó adenine chiếm 20%. Phân tử này có bao nhiêu nucleotide guanine?", ans: ["36"] },
+    { type: "short", q: "Câu 17: Một đoạn DNA mạch kép dạng B dài 5100 Å có bao nhiêu cặp nucleotide?", ans: ["1500"] },
+    { type: "short", q: "Câu 18: Cơ thể có kiểu gene AABBDDee, các gene phân li độc lập, cho mấy loại giao tử?", ans: ["2"] },
+    { type: "short", q: "Câu 19: Cho phép lai P: AaBbDd × AaBbDd, các gene phân li độc lập. Số loại kiểu gene ở F1 là bao nhiêu?", ans: ["27"] },
+    { type: "short", q: "Câu 20: Cơ thể có kiểu gene AB/ab xảy ra hoán vị với tần số f = 20%. Giao tử aB được tạo ra với tỉ lệ bao nhiêu %?", ans: ["10", "10%"] },
+    { type: "short", q: "Câu 21: Biết mỗi gene quy định một tính trạng, trội hoàn toàn và liên kết hoàn toàn. Phép lai số mấy cho đời con có kiểu hình 1 : 1 : 1 : 1?", ans: ["1"] },
+    { type: "short", q: "Câu 22: Tế bào sinh dưỡng của người mắc hội chứng Down do thể ba NST số 21 có bao nhiêu NST?", ans: ["47"] },
+    { type: "short", q: "Câu 23: Cho các bệnh/hội chứng (1..8): có bao nhiêu bệnh/hội chứng do đột biến số lượng NST?", ans: ["5"] },
+    { type: "short", q: "Câu 24: Xét sự di truyền gene ti thể theo dòng mẹ, có bao nhiêu nhận định đúng?", ans: ["4"] },
+    { type: "short", q: "Câu 25: Có bao nhiêu mục trên là cấu trúc DNA hoặc quá trình liên quan trực tiếp đến DNA và NST diễn ra trong nhân tế bào nhân thực?", ans: ["4"] },
+    { type: "short", q: "Câu 26: Cơ thể có kiểu gene AaBbDdEe có thể tạo ra bao nhiêu loại giao tử?", ans: ["16"] },
+    { type: "short", q: "Câu 27: Biết allele trội là trội hoàn toàn. Có bao nhiêu phép lai sau cho đời con xuất hiện cả kiểu hình trội và kiểu hình lặn?", ans: ["2"] },
+    { type: "short", q: "Câu 28: Khi tìm hiểu vai trò của liên kết gene, có bao nhiêu nhận định sau đây đúng?", ans: ["2"] },
+    { type: "short", q: "Câu 29: Có bao nhiêu phép lai dưới đây cho đời con có tỉ lệ kiểu hình 3 : 1 và kiểu gene 1 : 2 : 1?", ans: ["2"] },
+    { type: "short", q: "Câu 30: Đột biến cấu trúc NST có bao nhiêu dạng chính?", ans: ["4"] },
+    { type: "short", q: "Câu 31: Trong số các phả hệ dưới đây, có bao nhiêu phả hệ phù hợp với quy luật di truyền bệnh do gene trội trên NST thường?", ans: ["3"] },
+    { type: "short", q: "Câu 32: Phương pháp thay thế ti thể ở người: có bao nhiêu nhận định đúng?", ans: ["3"] },
+    { type: "short", q: "Câu 33: Một gene có vùng mã hóa liên tục dài 900 cặp nucleotide, gồm một bộ ba kết thúc. Chuỗi polypeptide ban đầu có bao nhiêu amino acid?", ans: ["299"] },
+    { type: "short", q: "Câu 34: Một phân tử DNA nhân đôi liên tiếp 4 lần. Có bao nhiêu phân tử DNA con được tạo thành?", ans: ["16"] },
+    { type: "short", q: "Câu 35: Một loài có bộ NST lưỡng bội 2n = 24. Thể tam bội của loài có bao nhiêu NST?", ans: ["36"] },
+    { type: "short", q: "Câu 36: Ở một loài, ba gene phân li độc lập. Phép lai AaBbDd × AaBbDd cho bao nhiêu loại kiểu hình?", ans: ["8"] },
+    { type: "short", q: "Câu 37: Cơ thể AB/ab có tần số hoán vị gene 30%. Giao tử AB chiếm bao nhiêu phần trăm?", ans: ["35", "35%"] },
+    { type: "short", q: "Câu 38: Ở người, bệnh máu khó đông do allele lặn trên NST X. Mẹ dị hợp, bố bình thường. Trong số con trai, tỉ lệ mắc bệnh là bao nhiêu %?", ans: ["50", "50%"] },
+    { type: "short", q: "Câu 39: Một loài có 2n = 18. Có thể có bao nhiêu dạng thể một khác nhau xét theo cặp NST bị mất một chiếc?", ans: ["9"] },
+    { type: "short", q: "Câu 40: Một gene có 600 cặp nucleotide (400 cặp A–T). Nếu mất một cặp G–C thì gene còn bao nhiêu liên kết hydrogen?", ans: ["1397"] }
+];
+
+const biologyQuestions = [...bioMcq, ...bioTf, ...bioShort];
+
+const SUBJECTS = [
+    {
+        id: "his12",
+        badgeClass: "his",
+        badge: "Lịch sử 12",
+        title: "Ôn tập cuối kì 1 – Lịch sử 12",
+        desc: "80 câu Trắc nghiệm + 25 ý Đúng/Sai (tổng 105 mục).",
+        questions: historyQuestions,
+        parts: [
+            { label: "Tất cả (1–105)", start: 0, end: 105 },
+            { label: "P1: Trắc nghiệm (1–80)", start: 0, end: 80 },
+            { label: "P2: Đúng / Sai (81–105)", start: 80, end: 105 }
+        ]
+    },
+    {
+        id: "bio12",
+        badgeClass: "bio",
+        badge: "Sinh học 12",
+        title: "Ôn tập cuối kì 1 – Sinh học 12 (Đủ 3 phần)",
+        desc: "60 câu Trắc nghiệm + 40 ý Đúng/Sai + 40 câu Trả lời ngắn (tổng 140 mục).",
+        questions: biologyQuestions,
+        parts: [
+            { label: "Tất cả (1–140)", start: 0, end: 140 },
+            { label: "P1: Trắc nghiệm (1–60)", start: 0, end: 60 },
+            { label: "P2: Đúng / Sai (61–100)", start: 60, end: 100 },
+            { label: "P3: Trả lời ngắn (101–140)", start: 100, end: 140 }
+        ]
+    }
+];
+
+const ABC = ["A", "B", "C", "D"];
+let currentSubject = null, currentPartIdx = 0;
+let screenState = "home";
+let deck = [], solved = [], cur = 0, sec = 45 * 60, runCount = 1;
+let iv = null, resetTimer = null, isResetting = false;
+
+function renderSubjects() {
+    const grid = document.getElementById("subjectGrid");
+    grid.innerHTML = "";
+    SUBJECTS.forEach(sub => {
+        const card = document.createElement("div");
+        card.className = "subject-card";
+        card.innerHTML = `
+            <div class="subject-top">
+                <span class="subject-badge ${sub.badgeClass}">${sub.badge}</span>
+                <span style="font-size:12px;font-weight:800;color:var(--muted);">Chọn bài →</span>
+            </div>
+            <div class="subject-title">${sub.title}</div>
+            <div class="subject-desc">${sub.desc}</div>
+            <div class="subject-meta">
+                <span class="pill">${sub.parts.length} phần ôn tập</span>
+                <span class="pill">${sub.questions.length} mục</span>
+            </div>
+        `;
+        card.onclick = () => openSetup(sub.id);
+        grid.appendChild(card);
+    });
+}
+
+function openSetup(subId) {
+    currentSubject = SUBJECTS.find(s => s.id === subId);
+    currentPartIdx = 0;
+    screenState = "setup";
+
+    document.getElementById("homeScreen").style.display = "none";
+    document.getElementById("quizScreen").style.display = "none";
+    document.getElementById("setupScreen").style.display = "block";
+    document.getElementById("backBtn").style.display = "flex";
+    document.getElementById("clock").style.display = "none";
+    document.getElementById("headerTitle").textContent = currentSubject.badge;
+
+    const badge = document.getElementById("setupBadge");
+    badge.className = "subject-badge " + currentSubject.badgeClass;
+    badge.textContent = currentSubject.badge;
+    document.getElementById("setupTitle").textContent = currentSubject.title;
+    document.getElementById("setupDesc").textContent = currentSubject.desc;
+
+    const partGrid = document.getElementById("partGrid");
+    partGrid.innerHTML = "";
+    currentSubject.parts.forEach((p, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "part-btn" + (i === 0 ? " active" : "");
+        btn.textContent = p.label;
+        btn.onclick = () => {
+            currentPartIdx = i;
+            partGrid.querySelectorAll(".part-btn").forEach((el, idx) => el.classList.toggle("active", idx === i));
+        };
+        partGrid.appendChild(btn);
+    });
+}
+
+function handleBack() {
+    clearInterval(iv);
+    clearTimeout(resetTimer);
+    isResetting = false;
+    document.getElementById("rightVid").pause();
+
+    if (screenState === "quiz") {
+        screenState = "setup";
+        document.getElementById("quizScreen").style.display = "none";
+        document.getElementById("setupScreen").style.display = "block";
+        document.getElementById("clock").style.display = "none";
+    } else {
+        screenState = "home";
+        document.getElementById("setupScreen").style.display = "none";
+        document.getElementById("homeScreen").style.display = "block";
+        document.getElementById("backBtn").style.display = "none";
+        document.getElementById("headerTitle").textContent = "Chọn môn ôn tập";
+    }
+}
+
+function loadLocalMedia(kind, input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    if (kind === "img") {
+        const img = document.getElementById("wrongImg");
+        img.src = url;
+        delete img.dataset.missing;
+    } else {
+        const vid = document.getElementById("rightVid");
+        vid.src = url;
+        vid.load();
+    }
+}
+
+function shuf(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function createDeck() {
+    const part = currentSubject.parts[currentPartIdx];
+    const shufO = document.getElementById("shufO").checked;
+    let list = currentSubject.questions.slice(part.start, part.end).map(x => {
+        if (x.type === "short") return { type: "short", q: x.q, ans: x.ans.slice() };
+        let o = x.o.slice(), a = x.a;
+        if (shufO && o.length === 4) {
+            const target = o[a];
+            o = shuf(o);
+            a = o.indexOf(target);
+        }
+        return { type: "mcq", q: x.q, o, a };
+    });
+    if (document.getElementById("shufQ").checked) list = shuf(list);
+    deck = list;
+}
+
+function resetRunState() {
+    solved = new Array(deck.length).fill(false);
+    cur = 0;
+    sec = 45 * 60;
+    isResetting = false;
+}
+
+function startQuiz() {
+    clearTimeout(resetTimer);
+    runCount = 1;
+    createDeck();
+    resetRunState();
+    screenState = "quiz";
+
+    document.getElementById("setupScreen").style.display = "none";
+    document.getElementById("quizScreen").style.display = "block";
+    document.getElementById("clock").style.display = "block";
+    document.getElementById("totalLbl").textContent = deck.length;
+    document.getElementById("headerTitle").textContent = `${currentSubject.badge} • ${currentSubject.parts[currentPartIdx].label}`;
+
+    buildGrid();
+    render();
+    runClock();
+}
+
+function runClock() {
+    clearInterval(iv);
+    paintClock();
+    iv = setInterval(() => {
+        if (sec <= 0) { clearInterval(iv); finishQuiz(); return; }
+        sec--;
+        paintClock();
+    }, 1000);
+}
+
+function paintClock() {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    document.getElementById("clock").textContent = `${m}:${s}`;
+}
+
+function buildGrid() {
+    const g = document.getElementById("gridNav");
+    g.innerHTML = "";
+    deck.forEach((_, i) => {
+        const c = document.createElement("div");
+        c.className = "cell";
+        c.id = "c-" + i;
+        c.textContent = i + 1;
+        c.onclick = () => {
+            if (isResetting) return;
+            cur = i;
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        g.appendChild(c);
+    });
+}
+
+function syncGrid() {
+    const done = solved.filter(Boolean).length;
+    solved.forEach((ok, i) => {
+        const c = document.getElementById("c-" + i);
+        c.className = "cell";
+        if (i === cur) c.classList.add("active");
+        if (ok) c.classList.add("first-ok");
+    });
+    document.getElementById("doneLbl").textContent = done;
+    document.getElementById("runLbl").textContent = "Lượt #" + runCount;
+    document.getElementById("meterFill").style.width = ((done / deck.length) * 100).toFixed(1) + "%";
+}
+
+function playTrimmedVideo() {
+    const vid = document.getElementById("rightVid");
+    vid.currentTime = VIDEO_START;
+    const tryPlay = vid.play();
+    if (tryPlay && typeof tryPlay.catch === "function") {
+        tryPlay.catch(() => {
+            vid.muted = true;
+            document.getElementById("muteBtn").textContent = "Bật tiếng";
+            vid.play().catch(() => {});
+        });
+    }
+}
+
+function toggleMuteVideo() {
+    const vid = document.getElementById("rightVid");
+    vid.muted = !vid.muted;
+    document.getElementById("muteBtn").textContent = vid.muted ? "Bật tiếng" : "Tắt tiếng";
+    if (!vid.muted) playTrimmedVideo();
+}
+
+document.getElementById("rightVid").addEventListener("timeupdate", function () {
+    if (this.currentTime >= VIDEO_END) {
+        this.pause();
+        this.currentTime = VIDEO_END;
+    }
+});
+
+function render(wrongState = null) {
+    const item = deck[cur];
+    const ok = solved[cur];
+
+    document.getElementById("qChip").textContent = "Câu " + (cur + 1);
+    document.getElementById("qIdx").textContent = `${cur + 1} / ${deck.length}`;
+    document.getElementById("qStem").textContent = item.q;
+
+    const choicesBox = document.getElementById("choices");
+    const shortWrap = document.getElementById("shortWrap");
+    const shortInput = document.getElementById("shortInput");
+    const checkShortBtn = document.getElementById("checkShortBtn");
+
+    if (item.type === "short") {
+        choicesBox.style.display = "none";
+        shortWrap.style.display = "flex";
+        shortInput.disabled = isResetting || ok;
+        checkShortBtn.disabled = isResetting || ok;
+        if (!wrongState) shortInput.value = ok ? item.ans[0] : "";
+    } else {
+        shortWrap.style.display = "none";
+        choicesBox.style.display = "flex";
+        choicesBox.innerHTML = "";
+        item.o.forEach((txt, idx) => {
+            const el = document.createElement("div");
+            el.className = "choice";
+            if (isResetting || ok) el.classList.add("locked");
+            if (wrongState && wrongState.idx === idx) el.classList.add("wrong");
+            else if (ok && idx === item.a) el.classList.add("correct");
+
+            const tagLabel = item.o.length === 2 ? (idx === 0 ? "Đ" : "S") : ABC[idx];
+            el.innerHTML = `<div class="tag">${tagLabel}</div><div>${txt}</div>`;
+            el.onclick = () => pickMcq(idx);
+            choicesBox.appendChild(el);
+        });
+    }
+
+    const fb = document.getElementById("feedbackBox");
+    const msg = document.getElementById("feedbackMsg");
+    const img = document.getElementById("wrongImg");
+    const vid = document.getElementById("rightVid");
+    const vidActions = document.getElementById("vidActions");
+    const hint = document.getElementById("mediaHint");
+
+    img.style.display = "none";
+    vid.style.display = "none";
+    vidActions.style.display = "none";
+    hint.textContent = "";
+    vid.pause();
+
+    if (wrongState) {
+        fb.className = "feedback-media wrong";
+        msg.textContent = wrongState.hintAns
+            ? `Sai rồi! Đáp án chuẩn: ${wrongState.hintAns}`
+            : "địt mẹ mày làm sai rồi óc thế";
+        if (!img.dataset.missing) img.style.display = "block";
+        hint.textContent = `Sai 1 câu — reset về câu 1 sau ${WRONG_RESET_MS / 1000}s (giữ nguyên trộn)...`;
+    } else if (ok) {
+        fb.className = "feedback-media correct";
+        msg.textContent = "tốt lắm con trai của ta";
+        vid.style.display = "block";
+        vidActions.style.display = "flex";
+        hint.textContent = `Đoạn cắt: ${VIDEO_START}s – ${VIDEO_END}s`;
+        playTrimmedVideo();
+    } else {
+        fb.className = "feedback-media";
+        msg.textContent = "";
+    }
+
+    document.getElementById("prevBtn").disabled = isResetting || cur === 0;
+    document.getElementById("nextBtn").disabled = isResetting || cur === deck.length - 1;
+    syncGrid();
+}
+
+function triggerWrong(state) {
+    isResetting = true;
+    const qBox = document.getElementById("qBox");
+    qBox.classList.remove("shake");
+    void qBox.offsetWidth;
+    qBox.classList.add("shake");
+    render(state);
+
+    resetTimer = setTimeout(() => {
+        runCount++;
+        resetRunState();
+        render();
+        runClock();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }, WRONG_RESET_MS);
+}
+
+function pickMcq(idx) {
+    if (isResetting || solved[cur]) return;
+    const item = deck[cur];
+    if (idx === item.a) {
+        solved[cur] = true;
+        render();
+    } else {
+        triggerWrong({ idx });
+    }
+}
+
+function normShort(str) {
+    return String(str || "").trim().toLowerCase().replace(/\s+/g, "").replace(/%/g, "");
+}
+
+function checkShort() {
+    if (isResetting || solved[cur]) return;
+    const item = deck[cur];
+    const val = normShort(document.getElementById("shortInput").value);
+    const ok = item.ans.some(a => normShort(a) === val);
+    if (ok) {
+        solved[cur] = true;
+        render();
+    } else {
+        triggerWrong({ hintAns: item.ans[0] });
+    }
+}
+
+function move(d) {
+    if (isResetting) return;
+    const n = cur + d;
+    if (n >= 0 && n < deck.length) { cur = n; render(); }
+}
+
+function finishQuiz() {
+    if (isResetting) return;
+    clearInterval(iv);
+    document.getElementById("rightVid").pause();
+    const done = solved.filter(Boolean).length;
+    const pt = ((done / deck.length) * 10).toFixed(2);
+    document.getElementById("finalScore").textContent = `${pt}/10`;
+    document.getElementById("finalInfo").innerHTML =
+        `Hoàn thành: <b>${done}/${deck.length}</b> mục<br>Tổng số lượt chạy: <b>#${runCount}</b>`;
+    document.getElementById("modal").classList.add("show");
+}
+
+function restartFromModal() {
+    document.getElementById("modal").classList.remove("show");
+    startQuiz();
+}
+
+renderSubjects();
+</script>
+</body>
+</html>
